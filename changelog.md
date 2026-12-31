@@ -3,6 +3,9 @@
 ## Main branch history
 
 <!-- history -->
+- 2026-12-30 [53d4920744](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/53d492074498aa6bad03c54ce5e17bd0ce8cd79b) `Separate SQLite snapshots and DNS history from comparison logic (#10)` (10 files)
+- 2026-12-30 [d243b5aad4](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/d243b5aad45a97ff3f0a5c202fe9818b1c88f681) `Share synthetic fixtures without importing other test suites (#11)` (6 files)
+- 2026-12-30 [f3318c7c44](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/f3318c7c441d925d08b14030798e484aae70717d) `Group design documents and synthetic reports (#9)` (23 files)
 - 2026-12-30 [f184234a8e](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/f184234a8e97d3ce3725dfc3b939b5ccb4d66d9d) `Move GravityGuard into a Python package and preserve script commands (#7)` (25 files)
 - 2026-12-30 [af59b69ce7](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/af59b69ce7233479e8c9d93283c2bf21209a37a4) `Reject shared sandbox namespaces and stop recursive records PRs (#5)` (6 files)
 - 2026-12-30 [620cc58f26](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/620cc58f2622e78b12d9f61fbdf78a9e2dc69eec) `Track mainline changes and replenish three upgrade tiers from validated completions (#3)` (9 files)
