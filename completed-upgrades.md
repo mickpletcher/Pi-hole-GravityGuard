@@ -15,3 +15,5 @@
 - GU-009: Add a regression fixture for sandbox activation during an interrupted database swap. **Evidence:** [validation and reassessment](docs/completions/GU-009.md), 2026-12-30 [c999d038e5](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/c999d038e53754b91980459ccbcbb49e53b89aad), tier 1.
 
 - GU-001: Version-matched isolated Pi-hole candidate builder and real schema integration tests. **Evidence:** [validation and reassessment](docs/completions/GU-001.md), 2026-12-30 [be5ab82e69](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/be5ab82e693247d09f03c96dfeb3c982a9463fe8), tier 1.
+
+- GU-011: Add a regression fixture for candidate builds during a truncated HTTPS response. **Evidence:** [validation and reassessment](docs/completions/GU-011.md), 2026-12-31 [f7f1522695](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/f7f1522695a30cc3571ba6ab57b0631f63316de2), tier 1.
