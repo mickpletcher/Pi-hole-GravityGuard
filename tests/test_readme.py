@@ -18,4 +18,5 @@ class ReadmeTests(unittest.TestCase):
         guide = generate()
         for name in ("gravityguard", "collect_history", "troubleshoot",
                      "build_candidate", "activate_candidate"):
-            self.assertIn(f"usage: {name}.py", guide)
+            module = "gravityguard" if name == "gravityguard" else f"gravityguard.{name}"
+            self.assertIn(f"usage: python3 -m {module} ", guide)

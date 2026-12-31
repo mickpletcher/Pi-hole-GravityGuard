@@ -13,25 +13,28 @@ Use Python 3.11 or newer. The offline tools use only the standard library.
 git clone https://github.com/mickpletcher/Pi-hole-GravityGuard.git
 cd Pi-hole-GravityGuard
 python3 -m unittest discover -s tests
-python3 gravityguard.py --help
+python3 -m gravityguard --help
 ```
 
 The tests use synthetic data. No Pi-hole connection is needed.
+Run module commands from the repository root. No installation is required.
+The original five root scripts remain compatibility launchers. For example,
+`python3 gravityguard.py --help` still runs the same comparison command.
 
 | Goal | What to use |
 | --- | --- |
-| Compare two snapshots | `gravityguard.py` reports removals and additions separately. |
-| Investigate a failed stream | Collect detailed history, then filter with `troubleshoot.py` by device and time. |
-| Preview a refresh | `build_candidate.py` writes a new database without touching DNS. |
-| Exercise rollback | `activate_candidate.py` is for isolated test containers only. |
+| Compare two snapshots | `python3 -m gravityguard` reports removals and additions separately. |
+| Investigate a failed stream | Collect detailed history, then filter with `python3 -m gravityguard.troubleshoot` by device and time. |
+| Preview a refresh | `python3 -m gravityguard.build_candidate` writes a new database without touching DNS. |
+| Exercise rollback | `python3 -m gravityguard.activate_candidate` is for isolated test containers only. |
 
 **Example:** If a TV fails to start a stream, note its IP and the time. Use the device troubleshooting example below with a window spanning the failure. Compare all queries with a second run using `--blocked-only`. Third-party domains may matter, but a matching timestamp alone isn't a reason to allow a domain. Keep the results private.
 
 ## Compare two snapshots
 
 ```sh
-python3 gravityguard.py --current current.db --candidate candidate.db
-python3 gravityguard.py --current current.db --candidate candidate.db --max-loss-percent 5 --max-loss-count 10000 --protect known-threat.example
+python3 -m gravityguard --current current.db --candidate candidate.db
+python3 -m gravityguard --current current.db --candidate candidate.db --max-loss-percent 5 --max-loss-count 10000 --protect known-threat.example
 python3 -m unittest discover -s tests -v
 ```
 
@@ -58,8 +61,8 @@ A sandbox candidate builder using the official Pi-hole version, complete rule co
 Pi-hole's [FTL query database](https://docs.pi-hole.net/database/query-database/) records DNS lookups. On the Pi-hole host, prepare a consistent standalone **backup snapshot** of its configured FTL database. Do not use a raw file copy of a running WAL-mode database. Keep snapshots and the derived observation files in a private directory. Example offline operation:
 
 ```sh
-python3 collect_history.py --ftl-snapshot ftl-snapshot.db --output observations.db --days 30
-python3 gravityguard.py --current current.db --candidate candidate.db --history observations.db
+python3 -m gravityguard.collect_history --ftl-snapshot ftl-snapshot.db --output observations.db --days 30
+python3 -m gravityguard --current current.db --candidate candidate.db --history observations.db
 ```
 
 The separate database records one row per conventional DNS name in the selected lookback window: total query count, forwarded/cached count (FTL statuses 2, 3, 17), blocked count (documented blocked statuses), other/unknown count, and earliest/latest observation. In default aggregate mode, it projects only domain, timestamp and status from the official query-storage/domain linking tables; it does **not** collect client IPs, individual query records, upstreams, or URLs. The optional detailed mode below records individual client IPs and queries instead, alongside the aggregate table. It normalizes ordinary DNS names to lower case, strips one trailing root dot and counts omitted nonconventional/hidden names. An observation is a DNS lookup, **not** proof anyone visited a website. A previously allowed query does not prove the domain is benign.
@@ -75,8 +78,8 @@ History query counts are a practical way to prioritize human review, never a rea
 Enable detailed history explicitly when collecting from a consistent local FTL backup:
 
 ```sh
-python3 collect_history.py --ftl-snapshot ftl-snapshot.db --output observations-detailed.db --days 30 --include-client-history
-python3 troubleshoot.py --history observations-detailed.db --client-ip 192.168.0.123 --start 2026-12-30T18:00:00-05:00 --end 2026-12-30T18:10:00-05:00
+python3 -m gravityguard.collect_history --ftl-snapshot ftl-snapshot.db --output observations-detailed.db --days 30 --include-client-history
+python3 -m gravityguard.troubleshoot --history observations-detailed.db --client-ip 192.168.0.123 --start 2026-12-30T18:00:00-05:00 --end 2026-12-30T18:10:00-05:00
 ```
 
 Example address and times are fictional. Reproduce a problem, record the client IP and local time, then inspect a fresh snapshot taken after Pi-hole has flushed its query records. Add `--blocked-only` to isolate blocked DNS requests. The time interval is start-inclusive/end-exclusive, time zone must be explicit, the range is at most 24 hours, and the results are chronological. Default row limit is 1,000; raise `--limit` up to 100,000 or narrow the time range if truncated. The report flags a window outside snapshot coverage, and counts events without a known IP separately.
@@ -89,14 +92,14 @@ Detailed history is sensitive personal network data: use only on authorized netw
 
 ## Independent candidate updater (v0.4.0, review-only)
 
-`build_candidate.py` can construct a new candidate without running `pihole -g`, executing Pi-hole, or needing its web interface. It takes a **consistent standalone backup** of the current gravity database, not the live database. Run under a non-root account in a private staging directory. Two input modes:
+`python3 -m gravityguard.build_candidate` can construct a new candidate without running `pihole -g`, executing Pi-hole, or needing its web interface. It takes a **consistent standalone backup** of the current gravity database, not the live database. Run under a non-root account in a private staging directory. Two input modes:
 
 ```sh
 # Offline: put trusted source contents in feeds/<sha256-of-configured-URL>.txt.
-python3 build_candidate.py --current current-snapshot.db --source-dir feeds --output candidate-001.db --history observations.db
+python3 -m gravityguard.build_candidate --current current-snapshot.db --source-dir feeds --output candidate-001.db --history observations.db
 
 # Online: opt in to trusted public HTTPS hosts; repeat for every configured host.
-python3 build_candidate.py --current current-snapshot.db --allow-host raw.githubusercontent.com --output candidate-002.db --history observations.db
+python3 -m gravityguard.build_candidate --current current-snapshot.db --allow-host raw.githubusercontent.com --output candidate-002.db --history observations.db
 ```
 
 The online example uses a placeholder source host only; it fails if another enabled host is not explicitly permitted. It validates TLS, pins a resolved public address, disallows redirects, proxies and URL credentials, accepts only uncompressed plain-text/octet-stream 200 responses, and limits individual source size. Native HTTPS against public services was not tested in this environment. Offline files have unverified freshness (status 0). All enabled sources must succeed; no silent fallback, empty list, partial publish or overwrite. Input source URLs are fingerprinted in reports. Source directory files are named by SHA-256 of the exact URL as stored in adlist.address, UTF-8 encoded.
@@ -111,12 +114,12 @@ A production activator must be tested against a pinned native Pi-hole version, c
 
 ### Experimental sandbox activation adapter
 
-`activate_candidate.py` implements the activation sequence for a **disposable isolated Docker test fixture only**. It is intentionally not a production switch. It verifies container identity, a dedicated label `org.gravityguard.sandbox=true`, disconnected network mode, running state, no mounts, no privileged/host namespaces, and no added capabilities or attached devices. Use a version-pinned Pi-hole test image prepared with synthetic local DNS records, dig, no scheduled/admin writes, and no host mounts. The currently available computer has no Docker or native Pi-hole executable; the adapter has not been tested against a running container.
+`python3 -m gravityguard.activate_candidate` implements the activation sequence for a **disposable isolated Docker test fixture only**. It is intentionally not a production switch. It verifies container identity, a dedicated label `org.gravityguard.sandbox=true`, disconnected network mode, running state, no mounts, no privileged/host namespaces, and no added capabilities or attached devices. Use a version-pinned Pi-hole test image prepared with synthetic local DNS records, dig, no scheduled/admin writes, and no host mounts. The currently available computer has no Docker or native Pi-hole executable; the adapter has not been tested against a running container.
 
 After reviewing the exact baseline/candidate digests, use a synthetic changed `.test` name for which the isolated DNS fixture has known before and after answers:
 
 ```sh
-python3 activate_candidate.py --sandbox-container dedicated-test-fixture \
+python3 -m gravityguard.activate_candidate --sandbox-container dedicated-test-fixture \
   --candidate candidate-001.db \
   --approved-current-sha256 BASELINE_SHA256 \
   --approved-candidate-sha256 CANDIDATE_SHA256 \
@@ -129,13 +132,17 @@ Eight additional synthetic/mocked tests cover isolated-container checks, the rel
 
 ## Command reference
 
-### activate_candidate.py
+### python3 -m gravityguard.activate_candidate
 
 ```text
-usage: activate_candidate.py [-h] --sandbox-container SANDBOX_CONTAINER --candidate
-                             CANDIDATE --approved-current-sha256 APPROVED_CURRENT_SHA256
-                             --approved-candidate-sha256 APPROVED_CANDIDATE_SHA256
-                             --test-domain TEST_DOMAIN --before BEFORE --after AFTER
+usage: python3 -m gravityguard.activate_candidate [-h] --sandbox-container
+                                                  SANDBOX_CONTAINER --candidate
+                                                  CANDIDATE --approved-current-sha256
+                                                  APPROVED_CURRENT_SHA256
+                                                  --approved-candidate-sha256
+                                                  APPROVED_CANDIDATE_SHA256
+                                                  --test-domain TEST_DOMAIN --before
+                                                  BEFORE --after AFTER
 
 Experimental activation in a dedicated, disconnected Pi-hole Docker test container only.
 
@@ -150,13 +157,14 @@ options:
   --after AFTER
 ```
 
-### build_candidate.py
+### python3 -m gravityguard.build_candidate
 
 ```text
-usage: build_candidate.py [-h] --current CURRENT --output OUTPUT
-                          (--source-dir SOURCE_DIR | --allow-host ALLOW_HOST)
-                          [--history HISTORY] [--max-loss-percent MAX_LOSS_PERCENT]
-                          [--max-loss-count MAX_LOSS_COUNT]
+usage: python3 -m gravityguard.build_candidate [-h] --current CURRENT --output OUTPUT
+                                               (--source-dir SOURCE_DIR | --allow-host ALLOW_HOST)
+                                               [--history HISTORY]
+                                               [--max-loss-percent MAX_LOSS_PERCENT]
+                                               [--max-loss-count MAX_LOSS_COUNT]
 
 Independently build a review-only Pi-hole gravity candidate from a stable snapshot.
 
@@ -174,11 +182,13 @@ options:
   --max-loss-count MAX_LOSS_COUNT
 ```
 
-### collect_history.py
+### python3 -m gravityguard.collect_history
 
 ```text
-usage: collect_history.py [-h] --ftl-snapshot FTL_SNAPSHOT --output OUTPUT [--days DAYS]
-                          [--include-client-history] [--as-of AS_OF]
+usage: python3 -m gravityguard.collect_history [-h] --ftl-snapshot FTL_SNAPSHOT --output
+                                               OUTPUT [--days DAYS]
+                                               [--include-client-history]
+                                               [--as-of AS_OF]
 
 Collect DNS history from an offline Pi-hole FTL snapshot into a private local SQLite
 file.
@@ -193,15 +203,15 @@ options:
   --as-of AS_OF         UTC Unix timestamp; default current time
 ```
 
-### gravityguard.py
+### python3 -m gravityguard
 
 ```text
-usage: gravityguard.py [-h] --current CURRENT --candidate CANDIDATE
-                       [--max-loss-percent MAX_LOSS_PERCENT]
-                       [--max-loss-count MAX_LOSS_COUNT] [--sample-limit SAMPLE_LIMIT]
-                       [--history HISTORY]
-                       [--history-max-age-hours HISTORY_MAX_AGE_HOURS]
-                       [--protect PROTECT]
+usage: python3 -m gravityguard [-h] --current CURRENT --candidate CANDIDATE
+                               [--max-loss-percent MAX_LOSS_PERCENT]
+                               [--max-loss-count MAX_LOSS_COUNT]
+                               [--sample-limit SAMPLE_LIMIT] [--history HISTORY]
+                               [--history-max-age-hours HISTORY_MAX_AGE_HOURS]
+                               [--protect PROTECT]
 
 Read-only Pi-hole v6 gravity snapshot comparison. Standard library only.
 
@@ -214,18 +224,19 @@ options:
   --max-loss-count MAX_LOSS_COUNT
   --sample-limit SAMPLE_LIMIT
                         opt into at most 100 domain samples per direction and scope
-  --history HISTORY     optional local aggregate observation DB created by
-                        collect_history.py
+  --history HISTORY     optional local aggregate observation DB created by python3 -m
+                        gravityguard.collect_history
   --history-max-age-hours HISTORY_MAX_AGE_HOURS
   --protect PROTECT     exact domain that must stay present wherever previously present;
                         repeatable
 ```
 
-### troubleshoot.py
+### python3 -m gravityguard.troubleshoot
 
 ```text
-usage: troubleshoot.py [-h] --history HISTORY --client-ip CLIENT_IP --start START --end
-                       END [--limit LIMIT] [--blocked-only]
+usage: python3 -m gravityguard.troubleshoot [-h] --history HISTORY --client-ip CLIENT_IP
+                                            --start START --end END [--limit LIMIT]
+                                            [--blocked-only]
 
 Inspect a private GravityGuard client query-history snapshot by IP and time.
 
@@ -242,7 +253,7 @@ options:
 
 ## Maintaining this guide
 
-Edit [the usage guide](docs/usage.md) for new workflows and examples. Run `python3 tools/update_readme.py` with Python 3.12 to refresh this guide and the reference from each top-level argparse command's `--help`. Only the marked section changes. Pull requests check for drift. Each push to main regenerates the section and proposes a documentation PR if needed. Protected branches still require review under repository rules.
+Edit [the usage guide](docs/usage.md) for new workflows and examples. Run `python3 tools/update_readme.py` with Python 3.12 to refresh this guide and the reference from each packaged argparse command's `--help`. Only the marked section changes. Pull requests check for drift. Each push to main regenerates the section and proposes a documentation PR if needed. Protected branches still require review under repository rules.
 
 For automatic pull requests, enable **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General. This workflow only proposes changes; it never approves or merges them. If that permission is unavailable, run the refresh command locally and include README.md in your own PR.
 

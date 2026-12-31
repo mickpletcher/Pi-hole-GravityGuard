@@ -1,0 +1,29 @@
+"""Guard both command forms during the package transition."""
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+from tools.lifecycle import propose
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PackageTests(unittest.TestCase):
+    def test_launchers_and_modules(self):
+        for command in ("gravityguard", "activate_candidate", "build_candidate",
+                        "collect_history", "troubleshoot"):
+            with self.subTest(command=command):
+                module = "gravityguard" if command == "gravityguard" else f"gravityguard.{command}"
+                for args, name in ((["-m", module], f"python3 -m {module}"),
+                                   ([f"{command}.py"], f"{command}.py")):
+                    result = subprocess.run(
+                        [sys.executable, *args, "--help"], cwd=ROOT,
+                        text=True, capture_output=True, check=True, timeout=15,
+                    )
+                    self.assertTrue(result.stdout.startswith(f"usage: {name} "))
+
+    def test_upgrade_suggestions_follow_moved_files(self):
+        for old, new in (("gravityguard.py", "core.py"),
+                         ("activate_candidate.py", "activate_candidate.py")):
+            self.assertEqual(propose({old}, set()), propose({f"gravityguard/{new}"}, set()))

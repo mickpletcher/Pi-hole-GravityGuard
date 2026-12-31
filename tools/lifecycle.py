@@ -44,6 +44,12 @@ def propose(paths, used):
         'troubleshoot.py': ('device troubleshooting', 'a daylight-saving time transition'),
         'gravityguard.py': ('coverage audits', 'overlapping group assignments'),
     }
+    # Replay older root-level changes as well as packaged commands.
+    paths = set(paths)
+    for path in tuple(paths):
+        if path.startswith("gravityguard/"):
+            name = path.removeprefix("gravityguard/")
+            paths.add("gravityguard.py" if name in {"core.py", "__main__.py"} else name)
     areas = [v for k, v in checks.items() if k in paths]
     areas.append(('repository automation', 'two merges arriving before the records PR lands'))
     for area, scenario in areas:

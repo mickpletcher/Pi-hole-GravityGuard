@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from gravityguard import audit, AuditError, exact, main
+from gravityguard.core import audit, AuditError, exact, main
 
 SCHEMA = """
 CREATE TABLE "group"(id INTEGER PRIMARY KEY, enabled INTEGER NOT NULL, name TEXT UNIQUE NOT NULL);

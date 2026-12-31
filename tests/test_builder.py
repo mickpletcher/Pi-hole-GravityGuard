@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
-from gravityguard import AuditError
-from build_candidate import build, url_hash, checked_url, fetch_https, MAX_BYTES
+from gravityguard.core import AuditError
+from gravityguard.build_candidate import build, url_hash, checked_url, fetch_https, MAX_BYTES
 from test_gravityguard import fixture
 
 class BuilderTests(unittest.TestCase):
@@ -93,20 +93,20 @@ class BuilderTests(unittest.TestCase):
         with self.assertRaises(AuditError):
             build(self.base,self.root/"gravity.db",self.feeds)
     def test_remote_mode_mocked_no_pihole_invocation(self):
-        with patch("build_candidate.fetch_https",side_effect=[b"shared.test\nnew.test",b"shared.test\nother.test",b"new-allow.test"]) as mock:
+        with patch("gravityguard.build_candidate.fetch_https",side_effect=[b"shared.test\nnew.test",b"shared.test\nother.test",b"new-allow.test"]) as mock:
             r=build(self.base,self.result,allowed_hosts=("a.example.test","b.example.test","allowed.example.test"))
         self.assertEqual(mock.call_count,3)
         self.assertEqual(r["sources"][0]["freshness"],"downloaded_https")
         with sqlite3.connect(self.result) as db:
             self.assertEqual(db.execute("SELECT status FROM adlist WHERE id=1").fetchone(),(1,))
     def test_remote_mode_refuses_unapproved_host_before_any_download(self):
-        with patch("build_candidate.fetch_https") as mock:
+        with patch("gravityguard.build_candidate.fetch_https") as mock:
             with self.assertRaises(AuditError):
                 build(self.base,self.result,allowed_hosts=("a.example.test",))
         mock.assert_not_called()
         self.assertFalse(self.result.exists())
     def test_remote_failure_publishes_no_candidate(self):
-        with patch("build_candidate.fetch_https",side_effect=[b"one.test",OSError("secret")]):
+        with patch("gravityguard.build_candidate.fetch_https",side_effect=[b"one.test",OSError("secret")]):
             with self.assertRaisesRegex(AuditError,"OSError"):
                 build(self.base,self.result,allowed_hosts=("a.example.test","b.example.test","allowed.example.test"))
         self.assertFalse(self.result.exists())
@@ -115,7 +115,7 @@ class BuilderTests(unittest.TestCase):
                     "https://a.example.test:8443/feed","https://a.example.test/feed#frag"):
             with self.assertRaises(AuditError):
                 checked_url(url,{"a.example.test"})
-        with patch("build_candidate.socket.getaddrinfo",return_value=[(2,1,6,"",("127.0.0.1",443))]):
+        with patch("gravityguard.build_candidate.socket.getaddrinfo",return_value=[(2,1,6,"",("127.0.0.1",443))]):
             with self.assertRaises(AuditError):
                 fetch_https(self.a,{"a.example.test"})
     def test_https_response_validation_and_pinned_connection(self):
@@ -130,9 +130,9 @@ class BuilderTests(unittest.TestCase):
                 response.read.side_effect=data
                 connection=MagicMock()
                 connection.getresponse.return_value=response
-                with patch("build_candidate.socket.getaddrinfo",return_value=[(2,1,6,"",("93.184.216.34",443))]), \
-                     patch("build_candidate.http.client.HTTPSConnection",return_value=connection), \
-                     patch("build_candidate.socket.create_connection") as socket_connect:
+                with patch("gravityguard.build_candidate.socket.getaddrinfo",return_value=[(2,1,6,"",("93.184.216.34",443))]), \
+                     patch("gravityguard.build_candidate.http.client.HTTPSConnection",return_value=connection), \
+                     patch("gravityguard.build_candidate.socket.create_connection") as socket_connect:
                     if ok:
                         self.assertEqual(fetch_https(self.a,{"a.example.test"}),b"one.test")
                         connection._create_connection(("a.example.test",443),30,None)

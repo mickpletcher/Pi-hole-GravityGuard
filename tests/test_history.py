@@ -9,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 from test_gravityguard import fixture
-from gravityguard import collect_history,audit,read_history,AuditError
+from gravityguard.core import collect_history,audit,read_history,AuditError
 
 SCHEMA="""
 CREATE TABLE domain_by_id(id INTEGER PRIMARY KEY,domain TEXT NOT NULL);
@@ -150,7 +150,7 @@ class HistoryTests(unittest.TestCase):
         with sqlite3.connect(self.hist) as c:
             self.assertEqual(c.execute("SELECT count(*) FROM query_events").fetchone()[0],6)
     def test_troubleshooting_filters_device_and_time_and_flags_truncation(self):
-        from troubleshoot import inspect_history, iso
+        from gravityguard.troubleshoot import inspect_history, iso
         with sqlite3.connect(self.ftl) as c:
             c.execute("UPDATE query_storage SET client='192.168.0.124' WHERE id=1")
             c.execute("UPDATE query_storage SET client=NULL WHERE id=3")
@@ -175,7 +175,7 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaises(AuditError):
             inspect_history(self.hist,"192.168.0.123",self.now-90000,self.now)
     def test_troubleshooting_requires_detail_mode(self):
-        from troubleshoot import inspect_history
+        from gravityguard.troubleshoot import inspect_history
         collect_history(self.ftl,self.hist,30,self.now)
         with self.assertRaises(AuditError):
             inspect_history(self.hist,"192.168.0.123",self.now-60,self.now)
