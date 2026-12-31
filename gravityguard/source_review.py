@@ -123,7 +123,7 @@ def review(registry_path, manifest_path, source_dir):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="python3 -m gravityguard.source_review", description=__doc__)
     parser.add_argument("--registry", required=True)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--source-dir", required=True)
