@@ -29,3 +29,16 @@ class PackageTests(unittest.TestCase):
                          ("collect_history.py", "history.py"),
                          ("activate_candidate.py", "activate_candidate.py")):
             self.assertEqual(propose({old}, set()), propose({f"gravityguard/{new}"}, set()))
+
+    def test_legacy_label_import(self):
+        from gravityguard.core import LABEL
+        from gravityguard.snapshots import LABEL as snapshot_label
+        self.assertIs(LABEL, snapshot_label)
+
+    def test_standalone_history_without_pythonpath(self):
+        result = subprocess.run(
+            [sys.executable, "-E", "tests/test_history.py"], cwd=ROOT,
+            text=True, capture_output=True, timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stderr, r"Ran [1-9][0-9]* tests?")
