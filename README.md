@@ -1,5 +1,9 @@
 # Pi-hole-GravityGuard
 
+[![Unit tests and README sync](https://github.com/mickpletcher/Pi-hole-GravityGuard/actions/workflows/readme.yml/badge.svg?branch=main&event=push)](https://github.com/mickpletcher/Pi-hole-GravityGuard/actions/workflows/readme.yml?query=branch%3Amain+event%3Apush)
+[![Offline Pi-hole schema and Docker tests](https://github.com/mickpletcher/Pi-hole-GravityGuard/actions/workflows/schema.yml/badge.svg?branch=main&event=push)](https://github.com/mickpletcher/Pi-hole-GravityGuard/actions/workflows/schema.yml?query=branch%3Amain+event%3Apush)
+[![MIT license](https://img.shields.io/github/license/mickpletcher/Pi-hole-GravityGuard)](./LICENSE)
+
 Compare Pi-hole v6 blocklists before changing DNS. See which domains would disappear, investigate a device's DNS queries and build a separate candidate database without running `pihole -g`.
 
 > **Prototype:** Use standalone snapshots only. Activation and rollback are experimental and limited to a disposable Docker fixture. They have not been verified on a running Pi-hole.
