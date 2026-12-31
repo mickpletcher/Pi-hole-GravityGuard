@@ -14,3 +14,7 @@ Python 3.12.16, all 10 tests passed. Synthetic scale test: current and candidate
 33 tests pass: 24 previous and nine builder tests. Synthetic baseline verifies source associations, manual rules, client/group configuration, allow and block membership, private output, strict failure handling and CLI codes. HTTPS transport is mocked, including non-public address rejection, response type/size check and pinned connection behavior. Native Pi-hole equivalence, real external downloads, reload and rollback not verified.
 
 41 total tests passed after isolated activation adapter implementation. Eight mocked tests: container isolation and reload command target, baseline/candidate mismatch, successful workflow, failed reload, failed probe, unknown digest and failed rollback. Docker absent, so no real instance tested.
+
+## Layout compatibility
+
+The package suite checks that `gravityguard.core.LABEL` references the snapshot validator and `python3 -E tests/test_history.py` runs without relying on PYTHONPATH.

@@ -11,7 +11,7 @@ from .history import impact_summary, read_history, record_impact
 
 # Retain the original core imports for existing Python callers.
 from .history import collect_history as collect_history
-from .snapshots import REQUIRED, digest, file_stamp, sidecars
+from .snapshots import REQUIRED, LABEL, digest, file_stamp, sidecars
 from .history import HISTORY_APP_ID, HISTORY_SCHEMA, FTL_SCHEMA, FTL_CLIENT_SCHEMA, ALLOWED, BLOCKED
 
 VERSION = "0.4.0"
