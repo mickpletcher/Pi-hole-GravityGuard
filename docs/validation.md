@@ -24,3 +24,9 @@ The package suite checks that `gravityguard.core.LABEL` references the snapshot 
 `python3 -m unittest tests.test_interrupted_swap -v` runs the activation CLI entry function and real Sandbox commands against an in-memory Docker command model with synthetic SQLite bytes. It checks timeout before and after the move, recoverable Ctrl-C, unknown active digests, corrupt backup rejection and a restored file with incorrect DNS state. Verified failures return exit 2 without success JSON; rollback requires the approved original digest and original DNS answer. The original files remain unchanged, temporary candidate/restore paths are removed, and the backup is retained.
 
 This models command outcomes, not actual Docker cancellation, Pi-hole reload semantics, process death or persistence across restarts. A timeout may leave an in-flight Docker exec; no atomic recovery guarantee is made. Hard process termination, daemon loss and concurrent writers remain outside the prototype's verified behavior. Do not deploy to a live server.
+
+## HTTPS response framing (GU-011)
+
+Run `python3 -m unittest tests.test_http_truncation -v` to exercise the real Python HTTP body reader with synthetic wire responses inside the candidate builder. The cases cover complete and short Content-Length bodies, complete and interrupted chunked bodies, close-delimited responses, conflicting framing and unsupported transfer encodings. The checks require exact source membership on success, unchanged original bytes and directory contents on failure, and no later source request after a failed second feed.
+
+Remote feeds must declare a positive Content-Length or use chunked transfer encoding, not both. Close-delimited responses are rejected even when they contain valid domains. This deliberately excludes some otherwise legitimate HTTP feeds. HTTP framing does not establish publisher-side completeness, and these tests do not exercise TLS or real network interruption.
