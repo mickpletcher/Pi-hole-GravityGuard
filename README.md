@@ -267,8 +267,8 @@ options:
 ### python3 -m gravityguard.source_review
 
 ```text
-usage: python3 -m gravityguard.source_review [-h] --registry REGISTRY
-                                             --manifest MANIFEST --source-dir SOURCE_DIR
+usage: python3 -m gravityguard.source_review [-h] --registry REGISTRY --manifest
+                                             MANIFEST --source-dir SOURCE_DIR
 
 Review-only local feed inventory; no downloads, DNS changes or publication.
 
