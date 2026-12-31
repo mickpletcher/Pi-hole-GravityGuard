@@ -11,3 +11,7 @@
 - [PR #2](https://github.com/mickpletcher/Pi-hole-GravityGuard/pull/2): Generated command reference and README drift checks. Verified with 44 tests and hosted CI.
 
 - GU-008: Reject shared PID and IPC namespaces in the activation fixture; verify rejection before any Docker exec or DNS probe. **Evidence:** [validation and reassessment](docs/completions/GU-008.md), 2026-12-30 [af59b69ce7](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/af59b69ce7233479e8c9d93283c2bf21209a37a4), tier 1.
+
+- GU-009: Add a regression fixture for sandbox activation during an interrupted database swap. **Evidence:** [validation and reassessment](docs/completions/GU-009.md), 2026-12-30 [c999d038e5](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/c999d038e53754b91980459ccbcbb49e53b89aad), tier 1.
+
+- GU-001: Version-matched isolated Pi-hole candidate builder and real schema integration tests. **Evidence:** [validation and reassessment](docs/completions/GU-001.md), 2026-12-30 [be5ab82e69](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/be5ab82e693247d09f03c96dfeb3c982a9463fe8), tier 1.

@@ -3,6 +3,8 @@
 ## Main branch history
 
 <!-- history -->
+- 2026-12-30 [be5ab82e69](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/be5ab82e693247d09f03c96dfeb3c982a9463fe8) `GU-001: Stage offline candidates against the Pi-hole Core 6.7 schema (#16)` (13 files)
+- 2026-12-30 [c999d038e5](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/c999d038e53754b91980459ccbcbb49e53b89aad) `GU-009: Test interrupted sandbox swaps and verified recovery (#15)` (4 files)
 - 2026-12-30 [ca2b3e0995](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/ca2b3e0995efb711f930207592d8974b867ee196) `Preserve the LABEL import and standalone history test (#13)` (4 files)
 - 2026-12-30 [53d4920744](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/53d492074498aa6bad03c54ce5e17bd0ce8cd79b) `Separate SQLite snapshots and DNS history from comparison logic (#10)` (10 files)
 - 2026-12-30 [d243b5aad4](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/d243b5aad45a97ff3f0a5c202fe9818b1c88f681) `Share synthetic fixtures without importing other test suites (#11)` (6 files)
