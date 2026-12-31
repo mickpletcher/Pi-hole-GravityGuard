@@ -1,0 +1,2 @@
+# Agent rules
+Read project-map.md first; consult only relevant sections of architecture.md, requirements.md, assessment.md and validation.md. Never change live Pi-hole, network settings, blocklists, publication or deployment without explicit authorization. No private DNS history uploads; no list credentials in reports; use synthetic fixtures first. Update relevant docs and tests with each change. Proposed upgrades remain proposals until approved; implement, validate, move to completed-upgrades.md, reassess, and add the next justified proposal.

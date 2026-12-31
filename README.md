@@ -1,2 +1,109 @@
 # Pi-hole-GravityGuard
 An independent Pi-hole blocklist management and DNS troubleshooting tool with update validation, local query history, near-real-time list activation, and automated rollback without running pihole -g.
+
+> **Prototype:** Activation and rollback are limited to an isolated Docker test fixture. Not verified on a running Pi-hole. Do not deploy to production.
+
+## GravityGuard — v0.4.0 prototype
+
+A standalone, local auditor for Pi-hole v6 gravity database snapshots. Preview exact stored blocklist-entry gains and losses, overall and by enabled group, before deploying a candidate. It is **not** a production updater, a full DNS simulator or a release authorization gate.
+
+## Run
+Python 3.11+; no third-party packages.
+
+```sh
+python3 gravityguard.py --current current.db --candidate candidate.db
+python3 gravityguard.py --current current.db --candidate candidate.db --max-loss-percent 5 --max-loss-count 10000 --protect known-threat.example
+python3 -m unittest discover -s tests -v
+```
+
+Use two stable **standalone copies** of the SQLite gravity database (e.g. an authorized SQLite online backup of the baseline, then a separately built database from an isolated Pi-hole). Do not point the tool at a live database. A database copied with an ordinary file copy during a write may be inconsistent; don't rely on such a copy. The tool refuses snapshots with journal/WAL/SHM sidecars, checks schema and SQLite integrity, opens them read-only, and verifies input file hashes before and after processing. It never invokes Pi-hole, fetches URLs, or changes DNS configuration.
+
+Keep output local; JSON is written to stdout. By default, exact domain samples are omitted and list URLs are replaced by SHA-256 fingerprints; **group names** are still included. `--sample-limit` opts into domain samples. Protected-domain arguments may be visible to other local users via process listings. Do not share unredacted output if it contains sensitive policy details.
+
+## Reading the report
+- `global`: distinct conventional lower-case DNS-name entries from enabled blocklists assigned to at least one enabled group. Entries shared between lists count once.
+- `groups`: the same comparison for each named group (not each client).
+- `sources`: stored row counts and Pi-hole status for each blocklist, matched by URL fingerprint rather than database IDs.
+- `alerts`: count/percentage loss, protected entries removed, enabled sources/groups disabled or missing, unsuccessful/unknown candidate fetch status, non-exact entries, or an empty baseline.
+- Exit **0**: no configured threshold violations found; not a safety clearance. Exit **1**: review required. Exit **2**: invalid input or audit failure.
+
+Defaults (more than 10% removal or more than 100,000 removed entries) are provisional operator thresholds, not Pi-hole standards. The percentage considers removals rather than the net count. Additions never cancel removals. Changing the thresholds is not evidence of safety.
+
+Limitations: this compares stored entries and does not implement runtime policy precedence (allowlists, manual rules, antigravity, regex/ABP, CNAMEs, DNS resolver behavior or client membership unions). An unchanged exact entry may still no longer be blocked at runtime. Unrecognized entry syntax is flagged for separate review. Database format assumptions reference the official [Pi-hole domain database](https://docs.pi-hole.net/database/domain-database/) and [group management](https://docs.pi-hole.net/database/domain-database/groups/) documentation. The implementation is tested with synthetic schema fixtures only; native Pi-hole deployment is future work.
+
+## Planned
+A sandbox candidate builder using the official Pi-hole version, complete rule coverage, local query-impact replay with anonymized or synthetic test data, and a human-reviewed one-node canary. No production integration until tested. See requirements.md and future-upgrades.md.
+
+## Local network history (optional, v0.2.0)
+
+Pi-hole's [FTL query database](https://docs.pi-hole.net/database/query-database/) records DNS lookups. On the Pi-hole host, prepare a consistent standalone **backup snapshot** of its configured FTL database. Do not use a raw file copy of a running WAL-mode database. Keep snapshots and the derived observation files in a private directory. Example offline operation:
+
+```sh
+python3 collect_history.py --ftl-snapshot ftl-snapshot.db --output observations.db --days 30
+python3 gravityguard.py --current current.db --candidate candidate.db --history observations.db
+```
+
+The separate database records one row per conventional DNS name in the selected lookback window: total query count, forwarded/cached count (FTL statuses 2, 3, 17), blocked count (documented blocked statuses), other/unknown count, and earliest/latest observation. In default aggregate mode, it projects only domain, timestamp and status from the official query-storage/domain linking tables; it does **not** collect client IPs, individual query records, upstreams, or URLs. The optional detailed mode below records individual client IPs and queries instead, alongside the aggregate table. It normalizes ordinary DNS names to lower case, strips one trailing root dot and counts omitted nonconventional/hidden names. An observation is a DNS lookup, **not** proof anyone visited a website. A previously allowed query does not prove the domain is benign.
+
+On each comparison, the tool counts added exact block entries previously queried/allowed and removed exact block entries formerly queried/blocked. It flags overlap with previously allowed or blocked queries even below numerical loss thresholds. The optional samples rank impacted names by query volume, with historical counts and last-seen timestamp. Without sample opt-in, only aggregate counts and window metadata leave the process. Group-level observations are site-wide context, not attribution to a particular group or a prediction of effective DNS rules.
+
+The collector writes only a new owner-readable/writable (0600) SQLite file, never replaces an existing one, and does not modify its source database. Rebuild a fresh named database from the latest consistent backup when you need updated evidence; choose an explicit retention policy for old snapshots/derived files. No scheduled import, production deployment, log enablement, domain probes, or remote telemetry. The tool flags missing usable history or data older than the configured `--history-max-age-hours` (48 hours default). The absence of hits is not evidence of safety: logs may be incomplete, hidden, disabled, or from a different network. Keep each site's history separate and verify that the snapshot came from the intended site.
+
+History query counts are a practical way to prioritize human review, never a reason to automatically allow or block a domain. Native integration and performance remain unverified.
+
+## Device troubleshooting (optional, v0.3.0)
+
+Enable detailed history explicitly when collecting from a consistent local FTL backup:
+
+```sh
+python3 collect_history.py --ftl-snapshot ftl-snapshot.db --output observations-detailed.db --days 30 --include-client-history
+python3 troubleshoot.py --history observations-detailed.db --client-ip 192.168.0.123 --start 2026-12-30T18:00:00-05:00 --end 2026-12-30T18:10:00-05:00
+```
+
+Example address and times are fictional. Reproduce a problem, record the client IP and local time, then inspect a fresh snapshot taken after Pi-hole has flushed its query records. Add `--blocked-only` to isolate blocked DNS requests. The time interval is start-inclusive/end-exclusive, time zone must be explicit, the range is at most 24 hours, and the results are chronological. Default row limit is 1,000; raise `--limit` up to 100,000 or narrow the time range if truncated. The report flags a window outside snapshot coverage, and counts events without a known IP separately.
+
+The local SQLite `query_events` table stores a separate row for each included conventional domain lookup: normalized domain, client IPv4/IPv6 address (or NULL when missing/hidden), UTC Unix timestamp, original FTL status, and allowed/blocked/other category. Repeated requests at the same timestamp are retained individually. FTL client integer IDs resolve through the documented `client_by_id.ip` column; legacy text addresses also work. Invalid/hidden addresses are not guessed. Indexes support domain/time and IP/time filtering. The existing aggregate audit remains compatible and does not output device IPs or individual event rows.
+
+In an example Prime Video playback failure, inspect the TV's observed requests for that interval, including CDN/authentication/ad-service domains, and review the blocked rows one at a time. The tool cannot establish which application requested a domain, whether a connection succeeded, or which CNAME target triggered a block. It cannot see DNS bypassing Pi-hole, cached requests not logged, or a different Pi-hole's records. An address may represent a router or shared client, and DHCP can reassign addresses. A blocked entry is not automatically safe to allow. No allowlist, firewall, DNS, or live logging settings are changed.
+
+Detailed history is sensitive personal network data: use only on authorized networks, inform affected users as appropriate, store the 0600 database and FTL snapshots in a private local directory, and do not upload or share the troubleshooting JSON. Each import is an immutable rolling-window snapshot (30 days default; configurable 1–366); remove old derived databases and backups under your chosen retention policy. Refresh and retention are not yet automated. Native Pi-hole integration remains untested.
+
+## Independent candidate updater (v0.4.0, review-only)
+
+`build_candidate.py` can construct a new candidate without running `pihole -g`, executing Pi-hole, or needing its web interface. It takes a **consistent standalone backup** of the current gravity database, not the live database. Run under a non-root account in a private staging directory. Two input modes:
+
+```sh
+# Offline: put trusted source contents in feeds/<sha256-of-configured-URL>.txt.
+python3 build_candidate.py --current current-snapshot.db --source-dir feeds --output candidate-001.db --history observations.db
+
+# Online: opt in to trusted public HTTPS hosts; repeat for every configured host.
+python3 build_candidate.py --current current-snapshot.db --allow-host raw.githubusercontent.com --output candidate-002.db --history observations.db
+```
+
+The online example uses a placeholder source host only; it fails if another enabled host is not explicitly permitted. It validates TLS, pins a resolved public address, disallows redirects, proxies and URL credentials, accepts only uncompressed plain-text/octet-stream 200 responses, and limits individual source size. Native HTTPS against public services was not tested in this environment. Offline files have unverified freshness (status 0). All enabled sources must succeed; no silent fallback, empty list, partial publish or overwrite. Input source URLs are fingerprinted in reports. Source directory files are named by SHA-256 of the exact URL as stored in adlist.address, UTF-8 encoded.
+
+This prototype implements **one conventional ASCII exact domain per line** with blank lines and # comments; it does not support hosts-format entries, ABP patterns, compressed feeds, authenticated URLs, or other syntax. Unsupported entries abort the build, rather than silently disappearing. It clones the source SQLite schema and data, clears both subscribed block/allow membership tables, inserts deduplicated entries per source ID, preserves group/client/manual-domain policy, and verifies configuration and SQLite integrity. It tracks counts, source digests and fetch status, then runs the existing audit against the immutable baseline and optional history. The audit cannot yet model effective allowlist/regex/CNAME policies; enabled subscribed allowlists always require policy review. Exit 0 means no configured audit warnings, exit 1 means staged candidate with warnings, exit 2 means build rejected (no candidate). **Every result is review-only.**
+
+### Future activation and timing
+
+The documented Pi-hole v6 `pihole reloadlists` mechanism / FTL real-time signal 0 reopens the gravity database and clears its blocking-decision cache without flushing the ordinary DNS cache. Once a validated and approved database has been safely activated, subsequent queries reaching FTL can use the new rules. Already cached client-side DNS responses and open connections can persist. See [FTL signals](https://docs.pi-hole.net/ftldns/signals/) and [group examples](https://docs.pi-hole.net/group_management/example/).
+
+A production activator must be tested against a pinned native Pi-hole version, coordinate with existing update and admin writers, recheck baseline immediately before switch, preserve ownership/permissions, verify an actual query before and after reload, and restore the previous database and reload on failure. Do not disable the native schedule or modify live databases using this prototype. No production activation, daemon, or scheduled task is included. The builder supports unattended invocation in a future scheduler but has no installer/service yet.
+
+### Experimental sandbox activation adapter
+
+`activate_candidate.py` implements the activation sequence for a **disposable isolated Docker test fixture only**. It is intentionally not a production switch. It verifies container identity, a dedicated label `org.gravityguard.sandbox=true`, disconnected network mode, running state, no mounts, no privileged/host namespaces, and no added capabilities or attached devices. Use a version-pinned Pi-hole test image prepared with synthetic local DNS records, dig, no scheduled/admin writes, and no host mounts. The currently available computer has no Docker or native Pi-hole executable; the adapter has not been tested against a running container.
+
+After reviewing the exact baseline/candidate digests, use a synthetic changed `.test` name for which the isolated DNS fixture has known before and after answers:
+
+```sh
+python3 activate_candidate.py --sandbox-container dedicated-test-fixture \
+  --candidate candidate-001.db \
+  --approved-current-sha256 BASELINE_SHA256 \
+  --approved-candidate-sha256 CANDIDATE_SHA256 \
+  --test-domain play.example.test --before 192.0.2.10 --after 0.0.0.0
+```
+
+Replace the placeholder IDs and answers with reviewed fixture evidence. The source baseline hash must match the standalone database in the fixture byte-for-byte. The adapter checks the baseline DNS answer, copies the candidate separately, preserves database ownership/mode, verifies the rollback copy and source digest, swaps the staged file in the same directory, uses `pihole reloadlists` (not `pihole -g`), and checks the active digest and expected DNS response. On a known failed activation it restores the verified backup and reloads, then checks the original digest and answer. Unknown active digests are never blindly overwritten; failures are reported for manual inspection. It retains the rollback copy in the disposable fixture. Explicit hash approval is for isolated testing, not proof of production safety. No household server, live data, or native scheduler was changed.
+
+Eight additional synthetic/mocked tests cover isolated-container checks, the reload command, successful activation, failed reload/DNS verification, rollback failure and unapproved/unknown digests. All 41 total tests pass. The adapter relies on an exclusive, disposable fixture, and is not safe for concurrent production writers; validate interruption recovery, version parity, and actual DNS behavior before any production use.

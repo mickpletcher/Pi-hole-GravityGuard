@@ -1,0 +1,2 @@
+# Project standard
+Maintain the concise project map and an agent instruction file. Keep architecture and requirements durable, validation evidence explicit, and assessments focused on affected areas. Record major design decisions under docs/decisions. Log changes; propose prospective improvements in future-upgrades.md and move only implemented/validated improvements to completed-upgrades.md. Preserve user approval boundaries.

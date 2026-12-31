@@ -1,0 +1,2 @@
+# ADR 0002: Local aggregate, not raw client telemetry
+Store only site-specific per-domain aggregates derived offline from documented Pi-hole FTL query storage. Keep the original DNS logging configuration unchanged and never transmit data. Separate previously allowed and blocked histories because a query can be a blocked request, background traffic or failure, not a visit. Flag history overlap for operator review; do not auto-allow regularly queried names. Preserve stable snapshot and native-acceptance boundaries.
