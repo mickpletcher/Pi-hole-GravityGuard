@@ -22,17 +22,18 @@ def render(original, guide):
 def generate():
     guide = (ROOT / "docs/usage.md").read_text(encoding="utf8")
     sections = [guide.rstrip(), "## Command reference"]
-    for script in sorted(ROOT.glob("*.py")):
+    for script in sorted((ROOT / "gravityguard").glob("*.py")):
         if "ArgumentParser(" not in script.read_text(encoding="utf8"):
             continue
+        module = "gravityguard" if script.stem == "core" else f"gravityguard.{script.stem}"
         help_text = subprocess.run(
-            [sys.executable, "-B", script.name, "--help"], cwd=ROOT,
+            [sys.executable, "-B", "-m", module, "--help"], cwd=ROOT,
             env={**os.environ, "COLUMNS": "90", "NO_COLOR": "1"},
             check=True, text=True, capture_output=True, timeout=15,
         ).stdout.rstrip()
         if "usage:" not in help_text or "```" in help_text:
             raise ValueError(f"Unexpected help output: {script.name}")
-        sections.append(f"### {script.name}\n\n```text\n{help_text}\n```")
+        sections.append(f"### python3 -m {module}\n\n```text\n{help_text}\n```")
     if len(sections) == 2:
         raise ValueError("No command line tools found")
     return "\n\n".join(sections)

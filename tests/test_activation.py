@@ -2,9 +2,9 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 from pathlib import Path
-from activate_candidate import Sandbox, activate, AuditError
-from gravityguard import digest
-from build_candidate import build
+from gravityguard.activate_candidate import Sandbox, activate, AuditError
+from gravityguard.core import digest
+from gravityguard.build_candidate import build
 import test_builder
 
 class ActivationTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class ActivationTests(unittest.TestCase):
         self.assertEqual(self.state,self.old)
     def test_wrong_dns_response_restores_original(self):
         self.sandbox.probe.side_effect=lambda domain:self.before
-        with patch("activate_candidate.time.monotonic",side_effect=[0,11]):
+        with patch("gravityguard.activate_candidate.time.monotonic",side_effect=[0,11]):
             with self.assertRaisesRegex(AuditError,"original digest and DNS behavior verified"):
                 self.invoke()
         self.sandbox.rollback.assert_called_once_with(self.old)

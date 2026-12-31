@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from activate_candidate import AuditError, Sandbox
+from gravityguard.activate_candidate import AuditError, Sandbox
 from tools import lifecycle
 
 
