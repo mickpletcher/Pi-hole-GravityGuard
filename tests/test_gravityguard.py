@@ -10,21 +10,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from gravityguard.core import audit, AuditError, exact, main
 
-SCHEMA = """
-CREATE TABLE "group"(id INTEGER PRIMARY KEY, enabled INTEGER NOT NULL, name TEXT UNIQUE NOT NULL);
-CREATE TABLE adlist(id INTEGER PRIMARY KEY,address TEXT NOT NULL,enabled INTEGER NOT NULL,type INTEGER NOT NULL,status INTEGER);
-CREATE TABLE gravity(domain TEXT NOT NULL,adlist_id INTEGER NOT NULL,PRIMARY KEY(domain,adlist_id));
-CREATE TABLE adlist_by_group(adlist_id INTEGER NOT NULL,group_id INTEGER NOT NULL,PRIMARY KEY(adlist_id,group_id));
-"""
-def fixture(path, rows, sources=None, groups=None):
-    with sqlite3.connect(path) as con:
-        con.executescript(SCHEMA)
-        con.executemany('INSERT INTO "group" VALUES(?,?,?)',groups or [(0,1,"Default"),(1,1,"Kids")])
-        for id,address,enabled,type,status,group_ids in sources or [(1,"https://sample.invalid/feed?secret=hidden",1,0,1,[0])]:
-            con.execute("INSERT INTO adlist VALUES(?,?,?,?,?)",(id,address,enabled,type,status))
-            con.executemany("INSERT INTO adlist_by_group VALUES(?,?)",[(id,g) for g in group_ids])
-        con.executemany("INSERT INTO gravity VALUES(?,?)",rows)
-    return path
+from tests.fixtures import fixture
 
 class GuardTests(unittest.TestCase):
     def setUp(self):

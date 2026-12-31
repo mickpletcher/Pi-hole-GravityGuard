@@ -5,16 +5,14 @@ from pathlib import Path
 from gravityguard.activate_candidate import Sandbox, activate, AuditError
 from gravityguard.core import digest
 from gravityguard.build_candidate import build
-import test_builder
+from tests.fixtures import CandidateFixture
 
-class ActivationTests(unittest.TestCase):
+class ActivationTests(CandidateFixture, unittest.TestCase):
     def setUp(self):
-        self.fixture=test_builder.BuilderTests("test_independent_rebuild_preserves_policy_and_source_associations")
-        self.fixture.setUp()
-        self.addCleanup(self.fixture.tearDown)
-        self.report=build(self.fixture.base,self.fixture.result,self.fixture.feeds)
-        self.old=digest(self.fixture.base)
-        self.new=digest(self.fixture.result)
+        super().setUp()
+        self.report=build(self.base,self.result,self.feeds)
+        self.old=digest(self.base)
+        self.new=digest(self.result)
         self.before=("NOERROR",("192.0.2.10",));self.after=("NOERROR",("0.0.0.0",))
         self.state=self.old
         self.sandbox=Mock()
@@ -23,7 +21,7 @@ class ActivationTests(unittest.TestCase):
         self.sandbox.swap.side_effect=lambda expected:setattr(self,"state",self.new)
         self.sandbox.rollback.side_effect=lambda expected:setattr(self,"state",self.old)
     def invoke(self,**kw):
-        return activate(self.sandbox,self.fixture.result,kw.get("current",self.old),kw.get("candidate",self.new),
+        return activate(self.sandbox,self.result,kw.get("current",self.old),kw.get("candidate",self.new),
                         "play.example.test",self.before,self.after)
     def test_reload_and_probe_success(self):
         r=self.invoke()
