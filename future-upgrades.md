@@ -4,7 +4,7 @@ Proposals only. Require owner approval before implementation. See [workflow](doc
 
 ## Tier 1 — Safety and correctness
 
-- GU-008: Reject shared PID and IPC namespaces in the activation fixture; verify rejection before any Docker exec or DNS probe.
+- GU-009: Add a regression fixture for sandbox activation during an interrupted database swap.
 - GU-001: Version-matched isolated Pi-hole candidate builder and real schema integration tests.
 - GU-007: Native version-matched candidate parity tests plus remaining feed formats, isolated activation/reload/query verification and rollback. Only then consider background scheduling.
 
