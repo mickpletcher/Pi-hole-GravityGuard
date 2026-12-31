@@ -35,8 +35,10 @@ class Sandbox:
         if (not CONTAINER_ID.fullmatch(cid) or c.get("State",{}).get("Running") is not True
                 or (config.get("Labels") or {}).get("org.gravityguard.sandbox")!="true"
                 or host.get("NetworkMode")!="none" or c.get("Mounts")!=[]
-                or host.get("Privileged") is not False or host.get("PidMode")=="host"
-                or host.get("IpcMode")=="host" or host.get("UTSMode")=="host"
+                or host.get("Privileged") is not False
+                or host.get("PidMode") not in ("", "private")
+                or host.get("IpcMode") not in ("private", "none")
+                or host.get("UTSMode") not in ("", "private")
                 or host.get("CapAdd") or host.get("Devices") or host.get("DeviceRequests")):
             raise AuditError("Refusing non-isolated or unverified container")
         self.cid=cid
