@@ -1,5 +1,6 @@
 """Refresh the public CLI guide without touching hand-written sections."""
 import argparse
+import difflib
 import os
 from pathlib import Path
 import subprocess
@@ -50,6 +51,10 @@ def main():
         return 0
     if args.check:
         print("README.md needs a refresh: python3 tools/update_readme.py")
+        sys.stdout.writelines(difflib.unified_diff(
+            old.splitlines(keepends=True), new.splitlines(keepends=True),
+            fromfile="README.md", tofile="generated README.md",
+        ))
         return 1
     path.write_text(new, encoding="utf8")
     return 0

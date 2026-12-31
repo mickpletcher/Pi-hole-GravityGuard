@@ -19,6 +19,7 @@ The original five root scripts remain compatibility launchers. For example,
 | Compare two snapshots | `python3 -m gravityguard` reports removals and additions separately. |
 | Investigate a failed stream | Collect detailed history, then filter with `python3 -m gravityguard.troubleshoot` by device and time. |
 | Preview a refresh | `python3 -m gravityguard.build_candidate` writes a new database without touching DNS. |
+| Review initial source feeds | `python3 -m gravityguard.source_review` reports local, hash-pinned exact-domain overlap; see [offline source review](docs/source-review.md). |
 | Exercise rollback | `python3 -m gravityguard.activate_candidate` is for isolated test containers only. |
 
 **Example:** If a TV fails to start a stream, note its IP and the time. Use the device troubleshooting example below with a window spanning the failure. Compare all queries with a second run using `--blocked-only`. Third-party domains may matter, but a matching timestamp alone isn't a reason to allow a domain. Keep the results private.

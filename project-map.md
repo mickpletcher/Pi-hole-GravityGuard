@@ -18,3 +18,5 @@
 - Change history and three-tier roadmap: tools/lifecycle.py; see docs/lifecycle.md for completion evidence and review.
 
 - Shared synthetic data and staging setup: tests/fixtures.py. Run a single suite with python3 -m unittest tests.test_activation.
+
+- Review-only source inventory: sources/initial.json, gravityguard/source_review.py, tests/test_source_review.py and docs/source-review.md. No automatic provider activation or feed publication.

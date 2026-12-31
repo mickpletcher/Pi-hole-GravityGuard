@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "hagezi",
+      "provider": "HaGeZi",
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists-legacy@latest/domains/multi.txt",
+      "format": "domains",
+      "status": "hold",
+      "terms": "GPL-3.0; include license on redistribution; upstream terms apply. Official legacy README lists this URL and warns exact-hostname coverage is incomplete. Download availability and freshness unverified. 2026-12-31: upstream repository could not be opened; community reports of GitHub interruption. Reconfirm endpoint, identity and freshness; no automatic mirror substitution.",
+      "reference": "https://github.com/hagezi/dns-blocklists-legacy"
+    },
+    {
+      "id": "oisd",
+      "provider": "OISD",
+      "url": null,
+      "format": "pending",
+      "status": "hold",
+      "terms": "Official download page describes big/small lists; exact-domain endpoint and licensing not established from the retrieved page.",
+      "reference": "https://oisd.nl/downloads"
+    },
+    {
+      "id": "stevenblack",
+      "provider": "StevenBlack",
+      "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+      "format": "hosts",
+      "status": "hold",
+      "terms": "Repository MIT license; check component-specific upstream licenses. Sinkhole hosts format and local aliases need separate parser review.",
+      "reference": "https://github.com/StevenBlack/hosts"
+    },
+    {
+      "id": "urlhaus",
+      "provider": "URLhaus",
+      "url": null,
+      "format": "hosts",
+      "status": "hold",
+      "terms": "Community fair-use terms; authenticated hostfile available, key in URL. Do not put key in registry or logs.",
+      "reference": "https://urlhaus.abuse.ch/api/"
+    },
+    {
+      "id": "phishing-army",
+      "provider": "Phishing Army",
+      "url": "https://www.phishing.army/download/phishing-army-domains.txt",
+      "format": "domains",
+      "status": "review",
+      "terms": "Publisher permits access and use of its generated feeds but does not sublicense upstream data; review upstream terms before redistribution. Canonical domain endpoint and manifest documented; 2026-12-31 manifest retrieved, actual feed bytes not verified.",
+      "reference": "https://phishing.army/downloads/",
+      "manifest_url": "https://www.phishing.army/download/phishing-army-manifest.json",
+      "license_url": "https://www.phishing.army/license/"
+    },
+    {
+      "id": "threatfox",
+      "provider": "ThreatFox",
+      "url": null,
+      "format": "pending",
+      "status": "hold",
+      "terms": "Community fair-use terms; Auth-Key header; recent IOC POST/typed exports, domain filtering and expiry handling required.",
+      "reference": "https://threatfox.abuse.ch/api"
+    },
+    {
+      "id": "blocklist-project",
+      "provider": "The Block List Project",
+      "url": null,
+      "format": "domains",
+      "status": "hold",
+      "terms": "Official repository reports Unlicense and archive date 2026-10-27; freshness not established.",
+      "reference": "https://github.com/blocklistproject/Lists"
+    },
+    {
+      "id": "adguard",
+      "provider": "AdGuard DNS Filter",
+      "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+      "format": "adblock",
+      "status": "hold",
+      "terms": "GPL-3.0; official direct filter requires ad-block rule syntax. Never flatten suffix/exception rules into exact names.",
+      "reference": "https://github.com/AdguardTeam/AdGuardSDNSFilter"
+    }
+  ],
+  "reviewed_on": "2026-12-31"
+}
