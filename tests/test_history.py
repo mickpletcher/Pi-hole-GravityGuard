@@ -8,7 +8,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from test_gravityguard import fixture
+from tests.fixtures import fixture
 from gravityguard.core import collect_history,audit,read_history,AuditError
 
 SCHEMA="""

@@ -5,54 +5,14 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
-import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
 from gravityguard.core import AuditError
 from gravityguard.build_candidate import build, url_hash, checked_url, fetch_https, MAX_BYTES
-from test_gravityguard import fixture
+from tests.fixtures import CandidateFixture
 
-class BuilderTests(unittest.TestCase):
-    def setUp(self):
-        self.temp=tempfile.TemporaryDirectory()
-        self.root=Path(self.temp.name)
-        self.base=self.root/"base.db"
-        self.result=self.root/"candidate.db"
-        self.feeds=self.root/"feeds"
-        self.feeds.mkdir()
-        self.a="https://a.example.test/feed"
-        self.b="https://b.example.test/feed"
-        self.c="https://disabled.example.test/feed"
-        self.d="https://allowed.example.test/feed"
-        fixture(self.base,[("old.test",1),("shared.test",1),("shared.test",2),("disabled.test",3)],
-                [(1,self.a,1,0,1,[0]),(2,self.b,1,0,1,[1]),(3,self.c,0,0,1,[0]),(4,self.d,1,1,1,[0])])
-        with sqlite3.connect(self.base) as db:
-            db.executescript("""
-            ALTER TABLE adlist ADD COLUMN date_updated INTEGER;
-            ALTER TABLE adlist ADD COLUMN number INTEGER;
-            ALTER TABLE adlist ADD COLUMN invalid_domains INTEGER;
-            ALTER TABLE adlist ADD COLUMN abp_entries INTEGER;
-            CREATE TABLE antigravity(domain TEXT NOT NULL,adlist_id INTEGER REFERENCES adlist(id));
-            CREATE TABLE info(property TEXT PRIMARY KEY,value TEXT);
-            CREATE TABLE domainlist(id INTEGER PRIMARY KEY,type INTEGER,domain TEXT,enabled INTEGER);
-            CREATE TABLE domainlist_by_group(domainlist_id INTEGER,group_id INTEGER);
-            CREATE TABLE client(id INTEGER PRIMARY KEY,ip TEXT);
-            CREATE TABLE client_by_group(client_id INTEGER,group_id INTEGER);
-            INSERT INTO info VALUES('version','19');
-            INSERT INTO domainlist VALUES(1,0,'manually-allowed.test',1);
-            INSERT INTO domainlist_by_group VALUES(1,1);
-            INSERT INTO client VALUES(1,'192.0.2.123');
-            INSERT INTO client_by_group VALUES(1,1);
-            INSERT INTO antigravity VALUES('old-allow.test',4);
-            """)
-        self.write(self.a,"# source comment\nShared.Test.\nnew.test\nnew.test\n")
-        self.write(self.b,"shared.test\nother.test\n")
-        self.write(self.d,"new-allow.test\n")
-    def tearDown(self):
-        self.temp.cleanup()
-    def write(self,url,content):
-        (self.feeds/(url_hash(url)+".txt")).write_text(content)
+class BuilderTests(CandidateFixture, unittest.TestCase):
     def test_independent_rebuild_preserves_policy_and_source_associations(self):
         before=self.base.read_bytes()
         r=build(self.base,self.result,self.feeds)
