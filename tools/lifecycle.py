@@ -49,6 +49,10 @@ def propose(paths, used):
     for path in tuple(paths):
         if path.startswith("gravityguard/"):
             name = path.removeprefix("gravityguard/")
+            if name == "history.py":
+                paths.add("collect_history.py")
+            elif name == "snapshots.py":
+                paths.add("gravityguard.py")
             paths.add("gravityguard.py" if name in {"core.py", "__main__.py"} else name)
     areas = [v for k, v in checks.items() if k in paths]
     areas.append(('repository automation', 'two merges arriving before the records PR lands'))
