@@ -1,14 +1,33 @@
 # Pi-hole-GravityGuard
-An independent Pi-hole blocklist management and DNS troubleshooting tool with update validation, local query history, near-real-time list activation, and automated rollback without running pihole -g.
 
-> **Prototype:** Activation and rollback are limited to an isolated Docker test fixture. Not verified on a running Pi-hole. Do not deploy to production.
+Compare Pi-hole v6 blocklists before changing DNS. See which domains would disappear, investigate a device's DNS queries and build a separate candidate database without running `pihole -g`.
 
-## GravityGuard — v0.4.0 prototype
+> **Prototype:** Use standalone snapshots only. Activation and rollback are experimental and limited to a disposable Docker fixture. They have not been verified on a running Pi-hole.
 
-A standalone, local auditor for Pi-hole v6 gravity database snapshots. Preview exact stored blocklist-entry gains and losses, overall and by enabled group, before deploying a candidate. It is **not** a production updater, a full DNS simulator or a release authorization gate.
+<!-- gravityguard:usage:start -->
+## Quick start
 
-## Run
-Python 3.11+; no third-party packages.
+Use Python 3.11 or newer. The offline tools use only the standard library.
+
+```sh
+git clone https://github.com/mickpletcher/Pi-hole-GravityGuard.git
+cd Pi-hole-GravityGuard
+python3 -m unittest discover -s tests
+python3 gravityguard.py --help
+```
+
+The tests use synthetic data. No Pi-hole connection is needed.
+
+| Goal | What to use |
+| --- | --- |
+| Compare two snapshots | `gravityguard.py` reports removals and additions separately. |
+| Investigate a failed stream | Collect detailed history, then filter with `troubleshoot.py` by device and time. |
+| Preview a refresh | `build_candidate.py` writes a new database without touching DNS. |
+| Exercise rollback | `activate_candidate.py` is for isolated test containers only. |
+
+**Example:** If a TV fails to start a stream, note its IP and the time. Use the device troubleshooting example below with a window spanning the failure. Compare all queries with a second run using `--blocked-only`. Third-party domains may matter, but a matching timestamp alone isn't a reason to allow a domain. Keep the results private.
+
+## Compare two snapshots
 
 ```sh
 python3 gravityguard.py --current current.db --candidate candidate.db
@@ -16,7 +35,7 @@ python3 gravityguard.py --current current.db --candidate candidate.db --max-loss
 python3 -m unittest discover -s tests -v
 ```
 
-Use two stable **standalone copies** of the SQLite gravity database (e.g. an authorized SQLite online backup of the baseline, then a separately built database from an isolated Pi-hole). Do not point the tool at a live database. A database copied with an ordinary file copy during a write may be inconsistent; don't rely on such a copy. The tool refuses snapshots with journal/WAL/SHM sidecars, checks schema and SQLite integrity, opens them read-only, and verifies input file hashes before and after processing. It never invokes Pi-hole, fetches URLs, or changes DNS configuration.
+Use two stable **standalone copies** of the SQLite gravity database (e.g. an authorized SQLite online backup of the baseline, then a separately built database from an isolated Pi-hole). Do not point the tool at a live database. A database copied with an ordinary file copy during a write may be inconsistent; don't rely on such a copy. The tool refuses snapshots with journal/WAL/SHM sidecars, checks schema and SQLite integrity, opens them read-only, and verifies input file hashes before and after processing. The comparison command never invokes Pi-hole, fetches URLs, or changes DNS configuration.
 
 Keep output local; JSON is written to stdout. By default, exact domain samples are omitted and list URLs are replaced by SHA-256 fingerprints; **group names** are still included. `--sample-limit` opts into domain samples. Protected-domain arguments may be visible to other local users via process listings. Do not share unredacted output if it contains sensitive policy details.
 
@@ -106,4 +125,123 @@ python3 activate_candidate.py --sandbox-container dedicated-test-fixture \
 
 Replace the placeholder IDs and answers with reviewed fixture evidence. The source baseline hash must match the standalone database in the fixture byte-for-byte. The adapter checks the baseline DNS answer, copies the candidate separately, preserves database ownership/mode, verifies the rollback copy and source digest, swaps the staged file in the same directory, uses `pihole reloadlists` (not `pihole -g`), and checks the active digest and expected DNS response. On a known failed activation it restores the verified backup and reloads, then checks the original digest and answer. Unknown active digests are never blindly overwritten; failures are reported for manual inspection. It retains the rollback copy in the disposable fixture. Explicit hash approval is for isolated testing, not proof of production safety. No household server, live data, or native scheduler was changed.
 
-Eight additional synthetic/mocked tests cover isolated-container checks, the reload command, successful activation, failed reload/DNS verification, rollback failure and unapproved/unknown digests. All 41 total tests pass. The adapter relies on an exclusive, disposable fixture, and is not safe for concurrent production writers; validate interruption recovery, version parity, and actual DNS behavior before any production use.
+Eight additional synthetic/mocked tests cover isolated-container checks, the reload command, successful activation, failed reload/DNS verification, rollback failure and unapproved/unknown digests. The adapter relies on an exclusive, disposable fixture, and is not safe for concurrent production writers; validate interruption recovery, version parity, and actual DNS behavior before any production use.
+
+## Command reference
+
+### activate_candidate.py
+
+```text
+usage: activate_candidate.py [-h] --sandbox-container SANDBOX_CONTAINER --candidate
+                             CANDIDATE --approved-current-sha256 APPROVED_CURRENT_SHA256
+                             --approved-candidate-sha256 APPROVED_CANDIDATE_SHA256
+                             --test-domain TEST_DOMAIN --before BEFORE --after AFTER
+
+Experimental activation in a dedicated, disconnected Pi-hole Docker test container only.
+
+options:
+  -h, --help            show this help message and exit
+  --sandbox-container SANDBOX_CONTAINER
+  --candidate CANDIDATE
+  --approved-current-sha256 APPROVED_CURRENT_SHA256
+  --approved-candidate-sha256 APPROVED_CANDIDATE_SHA256
+  --test-domain TEST_DOMAIN
+  --before BEFORE
+  --after AFTER
+```
+
+### build_candidate.py
+
+```text
+usage: build_candidate.py [-h] --current CURRENT --output OUTPUT
+                          (--source-dir SOURCE_DIR | --allow-host ALLOW_HOST)
+                          [--history HISTORY] [--max-loss-percent MAX_LOSS_PERCENT]
+                          [--max-loss-count MAX_LOSS_COUNT]
+
+Independently build a review-only Pi-hole gravity candidate from a stable snapshot.
+
+options:
+  -h, --help            show this help message and exit
+  --current CURRENT
+  --output OUTPUT       new candidate path; never active gravity.db
+  --source-dir SOURCE_DIR
+                        directory of files named by SHA-256 of each configured URL plus
+                        .txt
+  --allow-host ALLOW_HOST
+                        fetch only explicitly approved public HTTPS hosts; repeatable
+  --history HISTORY
+  --max-loss-percent MAX_LOSS_PERCENT
+  --max-loss-count MAX_LOSS_COUNT
+```
+
+### collect_history.py
+
+```text
+usage: collect_history.py [-h] --ftl-snapshot FTL_SNAPSHOT --output OUTPUT [--days DAYS]
+                          [--include-client-history] [--as-of AS_OF]
+
+Collect DNS history from an offline Pi-hole FTL snapshot into a private local SQLite
+file.
+
+options:
+  -h, --help            show this help message and exit
+  --ftl-snapshot FTL_SNAPSHOT
+  --output OUTPUT       new output SQLite file; never overwritten
+  --days DAYS
+  --include-client-history
+                        opt in to private per-query client IP and UTC timestamp records
+  --as-of AS_OF         UTC Unix timestamp; default current time
+```
+
+### gravityguard.py
+
+```text
+usage: gravityguard.py [-h] --current CURRENT --candidate CANDIDATE
+                       [--max-loss-percent MAX_LOSS_PERCENT]
+                       [--max-loss-count MAX_LOSS_COUNT] [--sample-limit SAMPLE_LIMIT]
+                       [--history HISTORY]
+                       [--history-max-age-hours HISTORY_MAX_AGE_HOURS]
+                       [--protect PROTECT]
+
+Read-only Pi-hole v6 gravity snapshot comparison. Standard library only.
+
+options:
+  -h, --help            show this help message and exit
+  --current CURRENT     stable copy of current gravity.db
+  --candidate CANDIDATE
+                        stable copy of separately built candidate gravity.db
+  --max-loss-percent MAX_LOSS_PERCENT
+  --max-loss-count MAX_LOSS_COUNT
+  --sample-limit SAMPLE_LIMIT
+                        opt into at most 100 domain samples per direction and scope
+  --history HISTORY     optional local aggregate observation DB created by
+                        collect_history.py
+  --history-max-age-hours HISTORY_MAX_AGE_HOURS
+  --protect PROTECT     exact domain that must stay present wherever previously present;
+                        repeatable
+```
+
+### troubleshoot.py
+
+```text
+usage: troubleshoot.py [-h] --history HISTORY --client-ip CLIENT_IP --start START --end
+                       END [--limit LIMIT] [--blocked-only]
+
+Inspect a private GravityGuard client query-history snapshot by IP and time.
+
+options:
+  -h, --help            show this help message and exit
+  --history HISTORY
+  --client-ip CLIENT_IP
+  --start START         ISO 8601 with timezone
+  --end END             Exclusive end; ISO 8601 with timezone
+  --limit LIMIT
+  --blocked-only
+```
+<!-- gravityguard:usage:end -->
+
+## Maintaining this guide
+
+Edit [the usage guide](docs/usage.md) for new workflows and examples. Run `python3 tools/update_readme.py` with Python 3.12 to refresh this guide and the reference from each top-level argparse command's `--help`. Only the marked section changes. Pull requests check for drift. Each push to main regenerates the section and proposes a documentation PR if needed. Protected branches still require review under repository rules.
+
+For automatic pull requests, enable **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General. This workflow only proposes changes; it never approves or merges them. If that permission is unavailable, run the refresh command locally and include README.md in your own PR.

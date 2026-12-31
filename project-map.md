@@ -11,3 +11,5 @@
 - Independent candidate builder: build_candidate.py; tests/test_builder.py.
 
 - Sandbox-only activation adapter: activate_candidate.py; tests/test_activation.py.
+
+- README usage: edit docs/usage.md, regenerate via tools/update_readme.py (Python 3.12); .github/workflows/readme.yml checks PRs and proposes updates after main changes.
