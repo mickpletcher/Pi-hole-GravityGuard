@@ -10,14 +10,16 @@ complete, current, licensed for redistribution, or approved for activation.
 
 | Provider | Official evidence | Remaining gate |
 | --- | --- | --- |
-| HaGeZi | [Legacy formats and documented links](https://github.com/hagezi/dns-blocklists-legacy); [license and limitations](https://github.com/hagezi/dns-blocklists) | Verify current download and freshness; exact hostnames do not cover dynamic subdomains. |
+| HaGeZi | [Legacy formats and documented links](https://github.com/hagezi/dns-blocklists-legacy); [license and limitations](https://github.com/hagezi/dns-blocklists) | Hold: repository inaccessible on December 31; reported GitHub interruption. Verify identity, endpoint and freshness before enabling; no automatic mirror fallback. Exact hostnames do not cover dynamic subdomains. |
 | OISD | [Download selection](https://oisd.nl/downloads) | Verify format-specific URL, matching semantics and terms; no guessed endpoint. |
 | StevenBlack | [Hosts repository](https://github.com/StevenBlack/hosts), [MIT license](https://github.com/StevenBlack/hosts/blob/master/license.txt) | Validate upstream component terms and sinkhole-only hosts adapter, including local aliases. |
 | URLhaus | [Community API](https://urlhaus.abuse.ch/api/) | Authenticated hostfile, fair use, secret handling and hosts support; never store key-bearing URLs. |
-| Phishing Army | [Downloads and publication manifest](https://www.phishing.army/downloads/) | Documented domains/legacy endpoint and SHA-256 manifest; direct site access challenged, actual manifest and terms not verified. |
+| Phishing Army | [Downloads and publication manifest](https://www.phishing.army/downloads/) | [Canonical manifest](https://www.phishing.army/download/phishing-army-manifest.json) and [usage terms](https://www.phishing.army/license/) retrieved December 31. Feed bytes still unverified; upstream data rights remain separate. |
 | ThreatFox | [Community API](https://threatfox.abuse.ch/api/) | Auth-Key, typed domain IOC filtering, expiry and fair use. |
 | The Block List Project | [Repository](https://github.com/blocklistproject/Lists) | Archived October 27, 2026; Unlicense, but freshness not established. |
 | AdGuard DNS filter | [Official project and GPL-3.0 license](https://github.com/AdguardTeam/AdGuardSDNSFilter) | Requires ad-block syntax; do not flatten suffixes or exceptions. |
+
+The Phishing Army manifest generated 2026-12-31T14:01:26Z reported 147001 entries and all nine source statuses OK. The canonical domains file was listed as 3188561 bytes, SHA-256 `8e5b0794060436e0e4e52ab9a882e88ebb8f612f0731e9b785d11696179f76f9`. This is historical publisher evidence, not an approved download or permanent manifest; retrieve a fresh manifest and independently check the downloaded bytes and count before review. No source data is redistributed here.
 
 ## Reproduce entirely offline
 
