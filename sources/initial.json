@@ -7,7 +7,7 @@
       "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists-legacy@latest/domains/multi.txt",
       "format": "domains",
       "status": "review",
-      "terms": "GPL-3.0; legacy exact-hostname representation; check freshness",
+      "terms": "GPL-3.0; license accompanies redistribution; upstream terms apply. Legacy URL remains proposed; availability and freshness not verified.",
       "reference": "https://github.com/hagezi/dns-blocklists-legacy"
     },
     {
@@ -16,7 +16,7 @@
       "url": null,
       "format": "pending",
       "status": "hold",
-      "terms": "GPL-3.0; verify exact-domain endpoint and semantics",
+      "terms": "Official download page describes big/small lists; exact-domain endpoint and licensing not established from the retrieved page.",
       "reference": "https://oisd.nl/downloads"
     },
     {
@@ -25,16 +25,16 @@
       "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
       "format": "hosts",
       "status": "hold",
-      "terms": "Check upstream licenses and handle local hosts boilerplate explicitly",
+      "terms": "Official repository documents sinkhole hosts format; mixed upstream licenses and local aliases require explicit review.",
       "reference": "https://github.com/StevenBlack/hosts"
     },
     {
       "id": "urlhaus",
       "provider": "URLhaus",
       "url": null,
-      "format": "pending",
+      "format": "hosts",
       "status": "hold",
-      "terms": "Verify current access requirements, terms and domain-only semantics",
+      "terms": "Community fair-use terms; authenticated hostfile available, key in URL. Do not put key in registry or logs.",
       "reference": "https://urlhaus.abuse.ch/api/"
     },
     {
@@ -43,7 +43,7 @@
       "url": "https://phishing.army/download/phishing_army_blocklist.txt",
       "format": "domains",
       "status": "review",
-      "terms": "Confirm license, canonical endpoint and publication manifest before use",
+      "terms": "Official download page returned an access challenge on 2026-12-31. Proposed endpoint, terms, freshness and manifest still require verification.",
       "reference": "https://phishing.army/downloads/"
     },
     {
@@ -52,7 +52,7 @@
       "url": null,
       "format": "pending",
       "status": "hold",
-      "terms": "Community API requires Auth-Key; fair-use terms; domain IOC adapter needed",
+      "terms": "Community fair-use terms; Auth-Key header; recent IOC POST/typed exports, domain filtering and expiry handling required.",
       "reference": "https://threatfox.abuse.ch/api"
     },
     {
@@ -61,7 +61,7 @@
       "url": null,
       "format": "domains",
       "status": "hold",
-      "terms": "Unlicense; upstream repository archived 2026-10-27; do not treat as fresh",
+      "terms": "Official repository reports Unlicense and archive date 2026-10-27; freshness not established.",
       "reference": "https://github.com/blocklistproject/Lists"
     },
     {
@@ -70,8 +70,9 @@
       "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
       "format": "adblock",
       "status": "hold",
-      "terms": "GPL-3.0; preserve exception and suffix rules; exact parser incompatible",
+      "terms": "GPL-3.0; official direct filter requires ad-block rule syntax. Never flatten suffix/exception rules into exact names.",
       "reference": "https://github.com/AdguardTeam/AdGuardSDNSFilter"
     }
-  ]
+  ],
+  "reviewed_on": "2026-12-31"
 }
