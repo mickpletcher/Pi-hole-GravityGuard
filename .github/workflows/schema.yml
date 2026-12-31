@@ -1,0 +1,32 @@
+name: Offline Pi-hole schema
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Pi-hole Core v6.7 schema
+        run: |
+          curl -fsS --retry 3 --max-time 30 https://raw.githubusercontent.com/pi-hole/pi-hole/f961c0b318cbfdb2e3e628e2f60c35952a915968/advanced/Templates/gravity.db.sql -o gravity.sql
+          echo 'e068c931bcc2600438b63479fcd4f2a8d57d94b7c492b83da740459abb07e788  gravity.sql' | sha256sum -c -
+          docker pull python:3.12-slim
+      - name: Exercise real SQL with synthetic records and no network
+        run: |
+          docker run --rm --pull=never --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m --workdir /app \
+            -v "$PWD/gravityguard:/app/gravityguard:ro" -v "$PWD/integration:/app/integration:ro" \
+            -v "$PWD/gravity.sql:/app/gravity.sql:ro" -e GRAVITY_SQL=/app/gravity.sql \
+            python:3.12-slim python -B -m unittest integration.schema_cases -v
+      - name: Run the isolated builder launcher
+        run: |
+          GRAVITY_SQL=gravity.sql python3 -m integration.smoke

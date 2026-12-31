@@ -108,6 +108,31 @@ The online example uses a placeholder source host only; it fails if another enab
 
 This prototype implements **one conventional ASCII exact domain per line** with blank lines and # comments; it does not support hosts-format entries, ABP patterns, compressed feeds, authenticated URLs, or other syntax. Unsupported entries abort the build, rather than silently disappearing. It clones the source SQLite schema and data, clears both subscribed block/allow membership tables, inserts deduplicated entries per source ID, preserves group/client/manual-domain policy, and verifies configuration and SQLite integrity. It tracks counts, source digests and fetch status, then runs the existing audit against the immutable baseline and optional history. The audit cannot yet model effective allowlist/regex/CNAME policies; enabled subscribed allowlists always require policy review. Exit 0 means no configured audit warnings, exit 1 means staged candidate with warnings, exit 2 means build rejected (no candidate). **Every result is review-only.**
 
+### Isolated Core 6.7 build (schema 21)
+
+Prepare a **private staging directory** with only a standalone copy named
+`snapshot.db` and a `feeds/` subdirectory as described above. Never point this
+at a live Pi-hole directory. From the repository root, as a non-root user:
+
+```sh
+docker pull python:3.12-slim
+sh tools/isolated_build.sh ./staging ./new-output
+```
+
+The launcher requires local Docker, disables container networking, mounts
+inputs read-only and writes only to a newly created output directory and
+ephemeral scratch space. Inspect the JSON and exit code before using
+`new-output/candidate.db`. Docker or setup errors are not review verdicts.
+A failed run can leave an empty directory; choose a fresh path to retry.
+
+The launcher passes `--pihole-core 6.7`. That flag alone enforces offline
+sources, version and exact catalog checks, not container isolation. Without
+the flag the original generic preview remains available (`schema_match: null`).
+The supported catalog is the [upstream template](https://github.com/pi-hole/pi-hole/blob/f961c0b318cbfdb2e3e628e2f60c35952a915968/advanced/Templates/gravity.db.sql)
+with either neither or both native membership indexes. Migrated or customized
+layouts may be rejected even at version 21. No automatic migration, installed
+version detection, native FTL parity or activation is implied.
+
 ### Future activation and timing
 
 The documented Pi-hole v6 `pihole reloadlists` mechanism / FTL real-time signal 0 reopens the gravity database and clears its blocking-decision cache without flushing the ordinary DNS cache. Once a validated and approved database has been safely activated, subsequent queries reaching FTL can use the new rules. Already cached client-side DNS responses and open connections can persist. See [FTL signals](https://docs.pi-hole.net/ftldns/signals/) and [group examples](https://docs.pi-hole.net/group_management/example/).
@@ -164,7 +189,7 @@ options:
 ```text
 usage: python3 -m gravityguard.build_candidate [-h] --current CURRENT --output OUTPUT
                                                (--source-dir SOURCE_DIR | --allow-host ALLOW_HOST)
-                                               [--history HISTORY]
+                                               [--pihole-core {6.7}] [--history HISTORY]
                                                [--max-loss-percent MAX_LOSS_PERCENT]
                                                [--max-loss-count MAX_LOSS_COUNT]
 
@@ -179,6 +204,7 @@ options:
                         .txt
   --allow-host ALLOW_HOST
                         fetch only explicitly approved public HTTPS hosts; repeatable
+  --pihole-core {6.7}   require pinned Core schema and offline sources
   --history HISTORY
   --max-loss-percent MAX_LOSS_PERCENT
   --max-loss-count MAX_LOSS_COUNT
