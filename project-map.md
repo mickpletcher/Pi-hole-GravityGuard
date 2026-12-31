@@ -2,7 +2,7 @@
 - Comparison: python3 -m gravityguard → gravityguard/__main__.py → gravityguard/core.py
 - Synthetic regression tests: tests/test_gravityguard.py
 - Public entry point: README.md; run tests with python3 -m unittest discover -s tests -v
-- Requirements/architecture/validation govern implementation; assessment and tech-debt list limits. Future and completed upgrades track the approved lifecycle.
+- Project documentation: [architecture](docs/architecture.md), [requirements](docs/requirements.md), [validation](docs/validation.md), [assessment](docs/assessment.md), [tech-debt](docs/tech-debt.md), [project-standard](docs/project-standard.md). Future and completed upgrades track the approved lifecycle.
 - No live Pi-hole integration. Root scripts only forward to package commands.
 - Local history collection entry point: gravityguard/collect_history.py; optional --history argument on gravityguard/core.py. Regression cases in tests/test_history.py.
 

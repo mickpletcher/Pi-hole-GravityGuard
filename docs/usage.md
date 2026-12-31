@@ -47,7 +47,7 @@ Defaults (more than 10% removal or more than 100,000 removed entries) are provis
 Limitations: this compares stored entries and does not implement runtime policy precedence (allowlists, manual rules, antigravity, regex/ABP, CNAMEs, DNS resolver behavior or client membership unions). An unchanged exact entry may still no longer be blocked at runtime. Unrecognized entry syntax is flagged for separate review. Database format assumptions reference the official [Pi-hole domain database](https://docs.pi-hole.net/database/domain-database/) and [group management](https://docs.pi-hole.net/database/domain-database/groups/) documentation. The implementation is tested with synthetic schema fixtures only; native Pi-hole deployment is future work.
 
 ## Planned
-A sandbox candidate builder using the official Pi-hole version, complete rule coverage, local query-impact replay with anonymized or synthetic test data, and a human-reviewed one-node canary. No production integration until tested. See requirements.md and future-upgrades.md.
+A sandbox candidate builder using the official Pi-hole version, complete rule coverage, local query-impact replay with anonymized or synthetic test data, and a human-reviewed one-node canary. No production integration until tested. See the requirements in the docs directory and future-upgrades.md at the repository root.
 
 ## Local network history (optional, v0.2.0)
 

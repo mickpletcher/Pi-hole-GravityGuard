@@ -237,5 +237,6 @@ blocklists/
 exports/
 reports/
 *.json
-!sample-history-report.json
-!sample-report-v010.json
+!/examples/sample-history-report.json
+!/examples/sample-report-v010.json
+!/examples/comparison.json
