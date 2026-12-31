@@ -7,7 +7,7 @@
       "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists-legacy@latest/domains/multi.txt",
       "format": "domains",
       "status": "review",
-      "terms": "GPL-3.0; license accompanies redistribution; upstream terms apply. Legacy URL remains proposed; availability and freshness not verified.",
+      "terms": "GPL-3.0; include license on redistribution; upstream terms apply. Official legacy README lists this URL and warns exact-hostname coverage is incomplete. Download availability and freshness unverified.",
       "reference": "https://github.com/hagezi/dns-blocklists-legacy"
     },
     {
@@ -25,7 +25,7 @@
       "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
       "format": "hosts",
       "status": "hold",
-      "terms": "Official repository documents sinkhole hosts format; mixed upstream licenses and local aliases require explicit review.",
+      "terms": "Repository MIT license; check component-specific upstream licenses. Sinkhole hosts format and local aliases need separate parser review.",
       "reference": "https://github.com/StevenBlack/hosts"
     },
     {
@@ -43,7 +43,7 @@
       "url": "https://phishing.army/download/phishing_army_blocklist.txt",
       "format": "domains",
       "status": "review",
-      "terms": "Official download page returned an access challenge on 2026-12-31. Proposed endpoint, terms, freshness and manifest still require verification.",
+      "terms": "Official indexed downloads page documents legacy endpoint as identical to domains feed and a SHA-256 manifest. Direct access challenged; license and actual manifest/freshness unverified.",
       "reference": "https://phishing.army/downloads/"
     },
     {
