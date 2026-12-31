@@ -1,0 +1,88 @@
+{
+  "version": "0.1.0",
+  "verdict": "REVIEW_REQUIRED",
+  "current_sha256": "131911ae897ebd317ab385112dfb778ac1337ba5463ca4e9c2f4b81df1cd1364",
+  "candidate_sha256": "4c302ef52712fb540c7c10e0e5fa729f13619eaf11b8167b6a56305372c148bc",
+  "thresholds": {
+    "max_loss_count": 100000,
+    "max_loss_percent": 10
+  },
+  "global": {
+    "current": 200000,
+    "candidate": 200000,
+    "added": 40000,
+    "removed": 40000,
+    "unchanged": 160000,
+    "current_non_exact": 0,
+    "candidate_non_exact": 0,
+    "removed_samples": [],
+    "added_samples": [],
+    "protected_removed": [],
+    "removed_percent": 20.0
+  },
+  "groups": {
+    "Default": {
+      "current": 200000,
+      "candidate": 200000,
+      "added": 40000,
+      "removed": 40000,
+      "unchanged": 160000,
+      "current_non_exact": 0,
+      "candidate_non_exact": 0,
+      "removed_samples": [],
+      "added_samples": [],
+      "protected_removed": [],
+      "removed_percent": 20.0
+    },
+    "Kids": {
+      "current": 0,
+      "candidate": 0,
+      "added": 0,
+      "removed": 0,
+      "unchanged": 0,
+      "current_non_exact": 0,
+      "candidate_non_exact": 0,
+      "removed_samples": [],
+      "added_samples": [],
+      "protected_removed": [],
+      "removed_percent": 0.0
+    }
+  },
+  "sources": {
+    "current": {
+      "6314448d97060a6a05ace895ec4d4e0c0eb09ccc72a8dc47bb1b4aa963a35b88": {
+        "enabled": true,
+        "status": 1,
+        "stored_rows": 200000
+      }
+    },
+    "candidate": {
+      "6314448d97060a6a05ace895ec4d4e0c0eb09ccc72a8dc47bb1b4aa963a35b88": {
+        "enabled": true,
+        "status": 1,
+        "stored_rows": 200000
+      }
+    }
+  },
+  "alerts": [
+    {
+      "scope": "global",
+      "reason": "loss_threshold_exceeded"
+    },
+    {
+      "scope": "group:Default",
+      "reason": "loss_threshold_exceeded"
+    }
+  ],
+  "limitations": [
+    "Compares stored gravity block entries, not effective per-client DNS decisions.",
+    "Does not model exact/regex allow or deny rules, antigravity, CNAMEs, ABP syntax, multi-group unions, or query history.",
+    "Counts are not proof of threat coverage or that new blocks are safe; review separately.",
+    "Only stable, standalone copies of gravity.db are supported; never supply the active database."
+  ],
+  "synthetic_test": {
+    "scenario": "equal-size snapshots, 20% entries replaced",
+    "elapsed_seconds_on_cloud": 2.569,
+    "exit_code": 1
+  }
+}

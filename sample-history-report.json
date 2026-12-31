@@ -1,0 +1,140 @@
+{
+  "version": "0.2.0",
+  "verdict": "REVIEW_REQUIRED",
+  "current_sha256": "e997a68e8e9d122d0d38a0a7b04cdb91e758340791b9f490a81e8e6a1605f4d9",
+  "candidate_sha256": "033263f32a8741de6b78e5149927e0c86d0d42ab7d29680092598a76e6ba730c",
+  "thresholds": {
+    "max_loss_count": 100,
+    "max_loss_percent": 100
+  },
+  "history": {
+    "format": 1,
+    "source_sha256": "00f85155e78f1476a6b5c1748d124039d627f3c7bf2cc60ba94de732c4b07343",
+    "window_start": 1796079637.6605034,
+    "window_end": 1798671637.6605034,
+    "included_queries": 6,
+    "excluded_queries": 2,
+    "observed_domains": 2,
+    "first_seen": 1798671607.6605034,
+    "last_seen": 1798671627.6605034,
+    "history_sha256": "fc1380a72e3ce10a01456b24ccff14607124dadb483915afdb7e61f70bf9b62d"
+  },
+  "global": {
+    "current": 2,
+    "candidate": 2,
+    "added": 1,
+    "removed": 1,
+    "unchanged": 1,
+    "current_non_exact": 0,
+    "candidate_non_exact": 0,
+    "removed_samples": [],
+    "added_samples": [],
+    "protected_removed": [],
+    "removed_percent": 50.0,
+    "historical_impact": {
+      "added_observed_domains": 1,
+      "removed_observed_domains": 1,
+      "added_observed_queries": 3,
+      "removed_observed_queries": 3,
+      "added_previously_allowed_domains": 1,
+      "added_previously_allowed_queries": 3,
+      "removed_previously_blocked_domains": 1,
+      "removed_previously_blocked_queries": 2,
+      "added_observed_samples": [],
+      "removed_observed_samples": []
+    }
+  },
+  "groups": {
+    "Default": {
+      "current": 2,
+      "candidate": 2,
+      "added": 1,
+      "removed": 1,
+      "unchanged": 1,
+      "current_non_exact": 0,
+      "candidate_non_exact": 0,
+      "removed_samples": [],
+      "added_samples": [],
+      "protected_removed": [],
+      "removed_percent": 50.0,
+      "historical_impact": {
+        "added_observed_domains": 1,
+        "removed_observed_domains": 1,
+        "added_observed_queries": 3,
+        "removed_observed_queries": 3,
+        "added_previously_allowed_domains": 1,
+        "added_previously_allowed_queries": 3,
+        "removed_previously_blocked_domains": 1,
+        "removed_previously_blocked_queries": 2,
+        "added_observed_samples": [],
+        "removed_observed_samples": []
+      }
+    },
+    "Kids": {
+      "current": 0,
+      "candidate": 0,
+      "added": 0,
+      "removed": 0,
+      "unchanged": 0,
+      "current_non_exact": 0,
+      "candidate_non_exact": 0,
+      "removed_samples": [],
+      "added_samples": [],
+      "protected_removed": [],
+      "removed_percent": 0.0,
+      "historical_impact": {
+        "added_observed_domains": 0,
+        "removed_observed_domains": 0,
+        "added_observed_queries": 0,
+        "removed_observed_queries": 0,
+        "added_previously_allowed_domains": 0,
+        "added_previously_allowed_queries": 0,
+        "removed_previously_blocked_domains": 0,
+        "removed_previously_blocked_queries": 0,
+        "added_observed_samples": [],
+        "removed_observed_samples": []
+      }
+    }
+  },
+  "sources": {
+    "current": {
+      "6314448d97060a6a05ace895ec4d4e0c0eb09ccc72a8dc47bb1b4aa963a35b88": {
+        "enabled": true,
+        "status": 1,
+        "stored_rows": 2
+      }
+    },
+    "candidate": {
+      "6314448d97060a6a05ace895ec4d4e0c0eb09ccc72a8dc47bb1b4aa963a35b88": {
+        "enabled": true,
+        "status": 1,
+        "stored_rows": 2
+      }
+    }
+  },
+  "alerts": [
+    {
+      "scope": "global",
+      "reason": "new_block_entries_overlap_previously_allowed_queries"
+    },
+    {
+      "scope": "global",
+      "reason": "removed_block_entries_overlap_previously_blocked_queries"
+    },
+    {
+      "scope": "group:Default",
+      "reason": "new_block_entries_overlap_previously_allowed_queries"
+    },
+    {
+      "scope": "group:Default",
+      "reason": "removed_block_entries_overlap_previously_blocked_queries"
+    }
+  ],
+  "limitations": [
+    "Compares stored gravity block entries, not effective per-client DNS decisions.",
+    "Does not model exact/regex allow or deny rules, antigravity, CNAMEs, ABP syntax, multi-group unions, or query history.",
+    "Counts are not proof of threat coverage or that new blocks are safe; review separately.",
+    "DNS observations are not proof of website visits or successful access. History is site-wide, not per-client or group.",
+    "Only stable, standalone copies of gravity.db are supported; never supply the active database."
+  ]
+}

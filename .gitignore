@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GravityGuard local data and exports
+*.db
+*.db-*
+*.db.*
+*.sqlite*
+*.bak
+*.old
+*.csv
+.env*
+backups/
+sources/
+blocklists/
+exports/
+reports/
+*.json
+!sample-history-report.json
+!sample-report-v010.json
