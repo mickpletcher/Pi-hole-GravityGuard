@@ -16,6 +16,7 @@ import time
 from contextlib import closing
 from urllib.parse import urlsplit
 from .core import audit
+from .schema_match import CORE, match_catalog
 from .snapshots import REQUIRED, AuditError, exact, snapshot, digest, file_stamp, sidecars
 
 SCHEMA = {**REQUIRED,
@@ -113,7 +114,9 @@ def frozen_config(conn):
             for table in POLICY_TABLES}
 
 def build(current, output, source_dir=None, allowed_hosts=(), history=None,
-          max_loss_percent=10,max_loss_count=100000):
+          max_loss_percent=10,max_loss_count=100000, *, pihole_core=None):
+    if pihole_core is not None and (source_dir is None or allowed_hosts):
+        raise AuditError("Version-matched builds require offline staged sources")
     dest=Path(output).expanduser().absolute()
     if os.path.lexists(dest) or dest.name in {"gravity.db","gravity.db.old"} or sidecars(dest):
         raise AuditError("Choose a new non-live candidate filename")
@@ -131,6 +134,7 @@ def build(current, output, source_dir=None, allowed_hosts=(), history=None,
     try:
         results=[]
         with snapshot(current,SCHEMA) as (src,sha):
+            identity = match_catalog(src, pihole_core) if pihole_core is not None else None
             entries=src.execute("SELECT id,address,type,enabled FROM adlist ORDER BY id").fetchall()
             if any(type(i)!=int or i<=0 or not isinstance(url,str) or not url or kind not in (0,1) or enabled not in (0,1)
                    for i,url,kind,enabled in entries):
@@ -176,6 +180,13 @@ def build(current, output, source_dir=None, allowed_hosts=(), history=None,
                             reason=str(e) if isinstance(e,AuditError) else type(e).__name__
                             raise AuditError(f"Source {i} ({key[:12]}) failed: {reason}") from None
                     out.execute("INSERT OR REPLACE INTO info(property,value) VALUES ('updated',?)",(int(time.time()),))
+                    if identity:
+                        for table in ("gravity", "antigravity"):
+                            total = out.execute(f"SELECT COUNT(DISTINCT domain) FROM {table}").fetchone()[0]
+                            out.execute("INSERT OR REPLACE INTO info(property,value) VALUES (?,?)",
+                                        (table + "_count", total))
+                        if match_catalog(out, pihole_core) != identity:
+                            raise AuditError("Candidate schema changed")
                     if frozen_config(out)!=policy or out.execute("SELECT id,address,type,enabled FROM adlist ORDER BY id").fetchall()!=configured:
                         raise AuditError("Policy configuration changed during build")
                     if out.execute("PRAGMA foreign_key_check").fetchone() is not None:
@@ -192,6 +203,7 @@ def build(current, output, source_dir=None, allowed_hosts=(), history=None,
         report={"state":"STAGED_FOR_MANUAL_REVIEW","live_activation":False,"sources":results,"audit":review,
                 "limits":["Strict plain-domain subset only; native Pi-hole equivalence is unverified.",
                           "This does not run the Pi-hole updater or reload DNS, and does not authorize activation."]}
+        report["schema_match"] = identity
         os.link(stage,dest)
         return report
     finally:
@@ -204,12 +216,13 @@ def main(argv=None, *, prog="python3 -m gravityguard.build_candidate"):
     mode=p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--source-dir",help="directory of files named by SHA-256 of each configured URL plus .txt")
     mode.add_argument("--allow-host",action="append",help="fetch only explicitly approved public HTTPS hosts; repeatable")
+    p.add_argument("--pihole-core", choices=[CORE], help="require pinned Core schema and offline sources")
     p.add_argument("--history")
     p.add_argument("--max-loss-percent",type=float,default=10)
     p.add_argument("--max-loss-count",type=int,default=100000)
     a=p.parse_args(argv)
     try:
-        report=build(a.current,a.output,a.source_dir,a.allow_host or (),a.history,a.max_loss_percent,a.max_loss_count)
+        report=build(a.current,a.output,a.source_dir,a.allow_host or (),a.history,a.max_loss_percent,a.max_loss_count,pihole_core=a.pihole_core)
         print(json.dumps(report,indent=2,allow_nan=False))
         return 1 if report["audit"]["alerts"] else 0
     except (AuditError,OSError,ValueError,sqlite3.Error) as error:

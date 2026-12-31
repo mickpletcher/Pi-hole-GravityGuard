@@ -9,7 +9,7 @@
 
 - Device troubleshooting CLI: gravityguard/troubleshoot.py; optional --include-client-history flag on gravityguard/collect_history.py.
 
-- Independent candidate builder: gravityguard/build_candidate.py; tests/test_builder.py.
+- Independent candidate builder: gravityguard/build_candidate.py; tests/test_builder.py. Offline Core 6.7: tools/isolated_build.sh, gravityguard/schema_match.py, integration/schema_cases.py and .github/workflows/schema.yml.
 
 - Sandbox-only activation adapter: gravityguard/activate_candidate.py; tests/test_activation.py.
 
