@@ -5,7 +5,7 @@ Proposals only. Require owner approval before implementation. See [workflow](doc
 ## Tier 1 — Safety and correctness
 
 - GU-010: Measure peak memory for sandbox activation during an interrupted database swap.
-- GU-011: Add a regression fixture for candidate builds during a truncated HTTPS response.
+- GU-012: Measure peak memory for candidate builds during a truncated HTTPS response.
 - GU-007: Native version-matched candidate parity tests plus remaining feed formats, isolated activation/reload/query verification and rollback. Only then consider background scheduling.
 
 ## Tier 2 — Coverage and troubleshooting
