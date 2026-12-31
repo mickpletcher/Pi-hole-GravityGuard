@@ -245,3 +245,7 @@ options:
 Edit [the usage guide](docs/usage.md) for new workflows and examples. Run `python3 tools/update_readme.py` with Python 3.12 to refresh this guide and the reference from each top-level argparse command's `--help`. Only the marked section changes. Pull requests check for drift. Each push to main regenerates the section and proposes a documentation PR if needed. Protected branches still require review under repository rules.
 
 For automatic pull requests, enable **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General. This workflow only proposes changes; it never approves or merges them. If that permission is unavailable, run the refresh command locally and include README.md in your own PR.
+
+## Project history and upgrades
+
+[Changelog](changelog.md) · [Three-tier roadmap](future-upgrades.md) · [Completed upgrades](completed-upgrades.md) · [How to record a completion](docs/lifecycle.md)

@@ -7,3 +7,5 @@
 - v0.4.0: independent review-only exact-domain candidate builder, optional explicit HTTPS source host mode and automatic audit. No live activation.
 
 - v0.4.0 also includes sandbox-only hash-approved reload/rollback adapter with eight mocked tests; native tests remain pending.
+
+- [PR #2](https://github.com/mickpletcher/Pi-hole-GravityGuard/pull/2): Generated command reference and README drift checks. Verified with 44 tests and hosted CI.
