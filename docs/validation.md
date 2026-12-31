@@ -30,3 +30,7 @@ This models command outcomes, not actual Docker cancellation, Pi-hole reload sem
 Run `python3 -m unittest tests.test_http_truncation -v` to exercise the real Python HTTP body reader with synthetic wire responses inside the candidate builder. The cases cover complete and short Content-Length bodies, complete and interrupted chunked bodies, close-delimited responses, conflicting framing and unsupported transfer encodings. The checks require exact source membership on success, unchanged original bytes and directory contents on failure, and no later source request after a failed second feed.
 
 Remote feeds must declare a positive Content-Length or use chunked transfer encoding, not both. Close-delimited responses are rejected even when they contain valid domains. This deliberately excludes some otherwise legitimate HTTP feeds. HTTP framing does not establish publisher-side completeness, and these tests do not exercise TLS or real network interruption.
+
+## Local source inventory
+
+Run `python3 -m unittest tests.test_source_review -v` for synthetic manifest, strict parsing, membership and overlap checks. See [source review](source-review.md) for a reproducible CLI fixture and provider eligibility gates. No actual provider contents or Pi-hole data are required. Large-feed performance and real provider freshness remain unverified.
