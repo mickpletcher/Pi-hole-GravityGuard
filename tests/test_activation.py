@@ -67,7 +67,8 @@ class ActivationTests(unittest.TestCase):
 class SandboxTests(unittest.TestCase):
     def config(self):
         return {"Id":"a"*64,"State":{"Running":True},"Config":{"Labels":{"org.gravityguard.sandbox":"true"}},
-                "HostConfig":{"NetworkMode":"none","Privileged":False},"Mounts":[]}
+                "HostConfig":{"NetworkMode":"none","Privileged":False,
+                              "PidMode":"","IpcMode":"private","UTSMode":""},"Mounts":[]}
     def test_isolation_guards(self):
         for field,value in [('Mounts',[{"Type":"bind"}]),('Config',{}),('HostConfig',{"NetworkMode":"host","Privileged":False})]:
             c=self.config();c[field]=value

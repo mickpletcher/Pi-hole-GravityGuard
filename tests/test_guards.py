@@ -1,0 +1,56 @@
+"""Exercise inspection and real git merge history without a Docker daemon."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+from activate_candidate import AuditError, Sandbox
+from tools import lifecycle
+
+
+class NamespaceTests(unittest.TestCase):
+    def test_reject_before_exec(self):
+        for field in ('PidMode', 'IpcMode', 'UTSMode'):
+            for value in ('host', 'container:peer', 'shareable', 'unknown', None):
+                with self.subTest(field=field, value=value):
+                    host = dict(NetworkMode='none', Privileged=False, PidMode='',
+                                IpcMode='private', UTSMode='')
+                    if value is None:
+                        del host[field]
+                    else:
+                        host[field] = value
+                    fixture = dict(Id='a'*64, HostConfig=host, Mounts=[],
+                                   State={'Running': True},
+                                   Config={'Labels': {'org.gravityguard.sandbox': 'true'}})
+                    run = Mock(return_value=json.dumps([fixture]))
+                    with self.assertRaises(AuditError):
+                        Sandbox('fixture', run)
+                    run.assert_called_once_with(['inspect', '--type', 'container', '--', 'fixture'])
+
+
+class MergeTests(unittest.TestCase):
+    def test_records_merge_does_not_trigger_another_sync(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(lifecycle, 'ROOT', Path(folder)):
+            git = lifecycle.git
+            git('init', '-b', 'main')
+            git('config', 'user.name', 'Fixture')
+            git('config', 'user.email', 'test@example.invalid')
+            git('config', 'commit.gpgsign', 'false')
+
+            def commit(name, title):
+                Path(folder, name).write_text(title)
+                git('add', name)
+                git('commit', '-m', title)
+
+            commit('README.md', 'Initial')
+            git('checkout', '-b', 'automation/records-' + 'a'*40)
+            commit('changelog.md', 'Sync GravityGuard records')
+            git('checkout', 'main')
+            git('merge', '--no-ff', '-', '-m', 'Merge pull request #7 from owner/automation/records-' + 'a'*40)
+            self.assertEqual([row[2] for row in lifecycle.history()], ['Initial'])
+            commit('README.md', 'Manual guide')
+            commit('changelog.md', 'Sync GravityGuard records (#8)')
+            commit('app.py', 'Sync GravityGuard records')
+            self.assertEqual([row[2] for row in lifecycle.history()],
+                             ['Initial', 'Manual guide', 'Sync GravityGuard records'])
