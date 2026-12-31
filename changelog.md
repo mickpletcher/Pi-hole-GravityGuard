@@ -3,6 +3,7 @@
 ## Main branch history
 
 <!-- history -->
+- 2026-12-30 [ca2b3e0995](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/ca2b3e0995efb711f930207592d8974b867ee196) `Preserve the LABEL import and standalone history test (#13)` (4 files)
 - 2026-12-30 [53d4920744](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/53d492074498aa6bad03c54ce5e17bd0ce8cd79b) `Separate SQLite snapshots and DNS history from comparison logic (#10)` (10 files)
 - 2026-12-30 [d243b5aad4](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/d243b5aad45a97ff3f0a5c202fe9818b1c88f681) `Share synthetic fixtures without importing other test suites (#11)` (6 files)
 - 2026-12-30 [f3318c7c44](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/f3318c7c441d925d08b14030798e484aae70717d) `Group design documents and synthetic reports (#9)` (23 files)
