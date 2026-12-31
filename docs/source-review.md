@@ -42,7 +42,7 @@ from pathlib import Path
 root = Path("source-review-demo")
 feeds = root / "feeds"
 feeds.mkdir()
-entries = {"a": b"alpha.test\\nshared.test\\n", "b": b"bravo.test\\nshared.test\\n"}
+entries = {"a": b"alpha.test\nshared.test\n", "b": b"bravo.test\nshared.test\n"}
 registry, manifest = [], []
 for key, raw in entries.items():
     (feeds / (key + ".txt")).write_bytes(raw)
