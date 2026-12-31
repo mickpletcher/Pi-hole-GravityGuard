@@ -25,9 +25,9 @@ def history():
         # Check the merged tip as well, but never hide a mixed code change.
         if paths <= GENERATED:
             title = 'Sync GravityGuard records'
-            if re.fullmatch(r'Sync GravityGuard records(?: [(]#[0-9]+[)])?', subject):
-                continue
             parents = git('show', '-s', '--format=%P', sha).split()
+            if len(parents) == 1 and re.fullmatch(r'Sync GravityGuard records(?: [(]#[0-9]+[)])?', subject):
+                continue
             if len(parents) == 2 and git('show', '-s', '--format=%s', parents[1]) == title:
                 # Only the single generated commit may be new to main.
                 if git('rev-list', '--count', parents[0] + '..' + parents[1]) == '1':

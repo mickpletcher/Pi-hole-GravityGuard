@@ -54,3 +54,23 @@ class MergeTests(unittest.TestCase):
             commit('app.py', 'Sync GravityGuard records')
             self.assertEqual([row[2] for row in lifecycle.history()],
                              ['Initial', 'Manual guide', 'Sync GravityGuard records'])
+
+    def test_mixed_documentation_merge_is_logged_even_with_sync_title(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(lifecycle, 'ROOT', Path(folder)):
+            git = lifecycle.git
+            git('init', '-b', 'main')
+            git('config', 'user.name', 'Fixture')
+            git('config', 'user.email', 'test@example.invalid')
+            git('config', 'commit.gpgsign', 'false')
+            git('commit', '--allow-empty', '-m', 'Initial')
+            git('checkout', '-b', 'docs')
+            for path, title in [('README.md', 'Manual edit'),
+                                ('changelog.md', 'Sync GravityGuard records')]:
+                Path(folder, path).write_text(title)
+                git('add', path)
+                git('commit', '-m', title)
+            git('checkout', 'main')
+            git('merge', '--no-ff', 'docs', '-m', 'Merge pull request #9 from owner/docs')
+            self.assertEqual(list(lifecycle.history())[-1][0], git('rev-parse', 'HEAD'))
+            git('commit', '--amend', '-m', 'Sync GravityGuard records (#9)')
+            self.assertEqual(list(lifecycle.history())[-1][0], git('rev-parse', 'HEAD'))
