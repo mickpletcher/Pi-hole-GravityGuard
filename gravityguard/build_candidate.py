@@ -61,9 +61,19 @@ def fetch_https(url, allowed):
             if media not in ("text/plain","application/octet-stream"):
                 raise AuditError("Unsupported source content type")
             raw_length=response.getheader("Content-Length")
-            length=int(raw_length) if raw_length is not None else None
-            if length is not None and not 0<length<=MAX_BYTES:
-                raise AuditError("Source content length invalid or too large")
+            transfer=response.getheader("Transfer-Encoding")
+            if transfer is not None:
+                if raw_length is not None or transfer.lower()!="chunked" or not response.chunked:
+                    raise AuditError("Unsupported or ambiguous source transfer framing")
+                length=None
+            else:
+                if raw_length is None:
+                    raise AuditError("Source lacks verifiable HTTP body framing")
+                if not raw_length.isascii() or not raw_length.isdecimal():
+                    raise AuditError("Source content length invalid or too large")
+                length=int(raw_length)
+                if not 0<length<=MAX_BYTES:
+                    raise AuditError("Source content length invalid or too large")
             deadline=time.monotonic()+120
             data=bytearray()
             while True:
