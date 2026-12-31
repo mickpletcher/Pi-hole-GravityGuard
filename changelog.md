@@ -1,4 +1,13 @@
 # Changelog
+
+## Main branch history
+
+<!-- history -->
+- 2026-12-31 [b254302e46](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/b254302e46f9a99f7dcb6fc22d2eae4b4501f21e) `Generate README usage from GravityGuard commands (#2)` (6 files)
+- 2026-12-31 [bbb645d2c8](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/bbb645d2c88ed51a4a95c19c3af8d4dc27fc0cdc) `Add GravityGuard v0.4.0 prototype, synthetic tests and documentation (#1)` (27 files)
+- 2026-12-31 [aa83eabd5e](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/aa83eabd5ec88837af6675ecd1a88462d54c814f) `Initial commit` (3 files)
+
+## Release notes
 ## 0.1.0 — 2026-12-30
 - Initial offline SQLite snapshot audit, exact-entry deltas, group comparisons, source fingerprints, review thresholds, protected domains and CLI regression tests.
 

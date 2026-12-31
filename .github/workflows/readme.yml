@@ -15,12 +15,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: python3 -m unittest discover -s tests
       - if: github.event_name == 'pull_request'
         run: python3 tools/update_readme.py --check
+      - if: github.event_name == 'pull_request'
+        run: python3 tools/lifecycle.py
   sync:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -33,32 +36,31 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: python3 tools/update_readme.py
-      - name: Propose only changed usage documentation
+      - run: python3 tools/lifecycle.py
+      - name: Propose changed documentation as one commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- README.md; then exit 0; fi
+          git add -- README.md changelog.md future-upgrades.md completed-upgrades.md
+          if git diff --cached --quiet; then exit 0; fi
           base=$(git rev-parse HEAD)
-          branch="automation/readme-$base"
+          branch="automation/records-$base"
           if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" >/dev/null 2>&1; then
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$base" >/dev/null
-          fi
-          blob=$(git rev-parse HEAD:README.md)
-          remote=$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md?ref=$branch" --jq .sha)
-          if [ "$remote" = "$blob" ]; then
-            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
-              -f branch="$branch" -f sha="$blob" -f message="Refresh README usage" \
-              -f content="$(base64 -w0 README.md)" >/dev/null
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync GravityGuard records'
+            gh auth setup-git
+            git push origin "HEAD:refs/heads/$branch"
           else
-            test "$remote" = "$(git hash-object README.md)"
+            remote=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .commit.tree.sha)
+            test "$remote" = "$(git write-tree)"
           fi
           if [ -z "$(gh pr list --head "$branch" --base main --json number --jq '.[].number')" ]; then
-            gh pr create --head "$branch" --base main --title "Refresh GravityGuard usage" \
-              --body "Generated from docs/usage.md and CLI help on main at $base."
+            gh pr create --head "$branch" --base main --title "Sync GravityGuard records" \
+              --body "Refresh usage, change history and validated upgrades through $base."
           fi
