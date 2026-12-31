@@ -6,8 +6,8 @@
       "provider": "HaGeZi",
       "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists-legacy@latest/domains/multi.txt",
       "format": "domains",
-      "status": "review",
-      "terms": "GPL-3.0; include license on redistribution; upstream terms apply. Official legacy README lists this URL and warns exact-hostname coverage is incomplete. Download availability and freshness unverified.",
+      "status": "hold",
+      "terms": "GPL-3.0; include license on redistribution; upstream terms apply. Official legacy README lists this URL and warns exact-hostname coverage is incomplete. Download availability and freshness unverified. 2026-12-31: upstream repository could not be opened; community reports of GitHub interruption. Reconfirm endpoint, identity and freshness; no automatic mirror substitution.",
       "reference": "https://github.com/hagezi/dns-blocklists-legacy"
     },
     {
@@ -40,11 +40,13 @@
     {
       "id": "phishing-army",
       "provider": "Phishing Army",
-      "url": "https://phishing.army/download/phishing_army_blocklist.txt",
+      "url": "https://www.phishing.army/download/phishing-army-domains.txt",
       "format": "domains",
       "status": "review",
-      "terms": "Official indexed downloads page documents legacy endpoint as identical to domains feed and a SHA-256 manifest. Direct access challenged; license and actual manifest/freshness unverified.",
-      "reference": "https://phishing.army/downloads/"
+      "terms": "Publisher permits access and use of its generated feeds but does not sublicense upstream data; review upstream terms before redistribution. Canonical domain endpoint and manifest documented; 2026-12-31 manifest retrieved, actual feed bytes not verified.",
+      "reference": "https://phishing.army/downloads/",
+      "manifest_url": "https://www.phishing.army/download/phishing-army-manifest.json",
+      "license_url": "https://www.phishing.army/license/"
     },
     {
       "id": "threatfox",
