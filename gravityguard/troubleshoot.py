@@ -6,7 +6,8 @@ import ipaddress
 import json
 import sqlite3
 import sys
-from .core import snapshot, HISTORY_APP_ID, AuditError
+from .snapshots import snapshot, AuditError
+from .history import HISTORY_APP_ID
 
 SCHEMA = {"metadata": {"key","value"},
           "query_events": {"event_id","domain","client_ip","timestamp_utc","status","disposition"}}

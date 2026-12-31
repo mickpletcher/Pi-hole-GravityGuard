@@ -25,5 +25,7 @@ class PackageTests(unittest.TestCase):
 
     def test_upgrade_suggestions_follow_moved_files(self):
         for old, new in (("gravityguard.py", "core.py"),
+                         ("gravityguard.py", "snapshots.py"),
+                         ("collect_history.py", "history.py"),
                          ("activate_candidate.py", "activate_candidate.py")):
             self.assertEqual(propose({old}, set()), propose({f"gravityguard/{new}"}, set()))

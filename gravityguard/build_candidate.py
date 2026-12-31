@@ -15,7 +15,8 @@ import tempfile
 import time
 from contextlib import closing
 from urllib.parse import urlsplit
-from .core import REQUIRED, AuditError, audit, exact, snapshot, digest, file_stamp, sidecars
+from .core import audit
+from .snapshots import REQUIRED, AuditError, exact, snapshot, digest, file_stamp, sidecars
 
 SCHEMA = {**REQUIRED,
           "adlist": REQUIRED["adlist"] | {"date_updated","number","invalid_domains","abp_entries"},

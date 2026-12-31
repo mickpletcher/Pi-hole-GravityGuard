@@ -10,7 +10,7 @@ import sys
 import time
 from uuid import uuid4
 
-from .core import AuditError, digest, exact, snapshot
+from .snapshots import AuditError, digest, exact, snapshot
 from .build_candidate import SCHEMA
 
 ACTIVE="/etc/pihole/gravity.db"

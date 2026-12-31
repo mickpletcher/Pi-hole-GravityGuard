@@ -4,7 +4,8 @@ import argparse
 import json
 import sqlite3
 import sys
-from .core import collect_history, AuditError
+from .history import collect_history
+from .snapshots import AuditError
 
 def main(argv=None, *, prog="python3 -m gravityguard.collect_history"):
     p=argparse.ArgumentParser(prog=prog, description=__doc__)
