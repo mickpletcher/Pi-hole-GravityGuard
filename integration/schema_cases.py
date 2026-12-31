@@ -61,6 +61,24 @@ class RealSchema(unittest.TestCase):
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
             self.assertEqual(db.execute("PRAGMA integrity_check").fetchall(), [('ok',)])
 
+    def test_unassigned_blocklist_matches_native_view(self):
+        with closing(sqlite3.connect(self.src)) as db, db:
+            db.execute("DELETE FROM adlist_by_group WHERE adlist_id=1")
+            db.execute("UPDATE adlist SET enabled=0 WHERE id IN (2,3)")
+            self.assertEqual(db.execute("SELECT * FROM vw_gravity").fetchall(),
+                             [("old.test", 1, None)])
+        proc = subprocess.run([sys.executable, "-m", "gravityguard.build_candidate",
+            "--current", self.src, "--output", self.out, "--pihole-core", CORE,
+            "--source-dir", self.root], text=True, capture_output=True, timeout=30)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        audit = json.loads(proc.stdout)["audit"]
+        stats = audit["global"]
+        self.assertEqual((stats["current"], stats["removed"], stats["added"]), (1, 1, 2))
+        self.assertEqual(audit["groups"]["Default"]["candidate"], 0)
+        with closing(sqlite3.connect(self.out)) as db:
+            self.assertEqual(db.execute("SELECT * FROM vw_gravity ORDER BY domain").fetchall(),
+                             [("a.test", 1, None), ("b.test", 1, None)])
+
     def test_template(self):
         self.run_builder(1)
 

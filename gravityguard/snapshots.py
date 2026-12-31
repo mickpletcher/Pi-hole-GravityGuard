@@ -85,12 +85,15 @@ def sources(con):
     return result
 
 def ordered(con, group=None):
-    where = "" if group is None else " AND gr.name=?"
+    # Core 6.7 vw_gravity retains unassigned lists in the global union.
+    # An unassigned source has no named group, not even Default.
+    where = ("(ag.group_id IS NULL OR gr.enabled=1)" if group is None
+             else "gr.enabled=1 AND gr.name=?")
     query = """SELECT DISTINCT g.domain COLLATE BINARY FROM gravity g
         JOIN adlist a ON a.id=g.adlist_id
-        JOIN adlist_by_group ag ON ag.adlist_id=a.id
-        JOIN "group" gr ON gr.id=ag.group_id
-        WHERE a.enabled=1 AND a.type=0 AND gr.enabled=1""" + where + " ORDER BY 1"
+        LEFT JOIN adlist_by_group ag ON ag.adlist_id=a.id
+        LEFT JOIN "group" gr ON gr.id=ag.group_id
+        WHERE a.enabled=1 AND a.type=0 AND """ + where + " ORDER BY 1"
     for (domain,) in con.execute(query, () if group is None else (group,)):
         if not isinstance(domain, str):
             raise AuditError("Invalid non-text domain in gravity")

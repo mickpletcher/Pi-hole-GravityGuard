@@ -42,6 +42,20 @@ class HistoryTests(unittest.TestCase):
                   (self.now-100,3,3),(self.now-100,777,2),
                   (self.now-31*86400,1,2),(self.now+60,1,2)]
             c.executemany("INSERT INTO query_storage(timestamp,domain,status,client) VALUES(?,?,?,'192.168.0.123')",rows)
+    def test_unassigned_history_is_global_not_default(self):
+        for path in (self.left, self.right):
+            with sqlite3.connect(path) as db:
+                db.execute("DELETE FROM adlist_by_group")
+        collect_history(self.ftl, self.hist, 30, self.now)
+        report = audit(self.left, self.right, history_file=self.hist)
+        stats = report["global"]
+        self.assertEqual((stats["added"], stats["removed"]), (1, 1))
+        impact = stats["historical_impact"]
+        self.assertEqual(impact["removed_previously_blocked_queries"], 2)
+        self.assertEqual(impact["added_previously_allowed_queries"], 3)
+        self.assertEqual(report["groups"]["Default"]["current"], 0)
+        self.assertEqual(report["groups"]["Default"]["candidate"], 0)
+
     def test_collect_aggregated_private(self):
         hash_before=hashlib.sha256(self.ftl.read_bytes()).hexdigest()
         meta=collect_history(self.ftl,self.hist,30,self.now)
