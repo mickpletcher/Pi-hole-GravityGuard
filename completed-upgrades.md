@@ -9,3 +9,5 @@
 - v0.4.0 also includes sandbox-only hash-approved reload/rollback adapter with eight mocked tests; native tests remain pending.
 
 - [PR #2](https://github.com/mickpletcher/Pi-hole-GravityGuard/pull/2): Generated command reference and README drift checks. Verified with 44 tests and hosted CI.
+
+- GU-008: Reject shared PID and IPC namespaces in the activation fixture; verify rejection before any Docker exec or DNS probe. **Evidence:** [validation and reassessment](docs/completions/GU-008.md), 2026-12-30 [af59b69ce7](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/af59b69ce7233479e8c9d93283c2bf21209a37a4), tier 1.

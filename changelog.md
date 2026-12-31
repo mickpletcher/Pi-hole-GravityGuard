@@ -3,6 +3,8 @@
 ## Main branch history
 
 <!-- history -->
+- 2026-12-30 [f184234a8e](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/f184234a8e97d3ce3725dfc3b939b5ccb4d66d9d) `Move GravityGuard into a Python package and preserve script commands (#7)` (25 files)
+- 2026-12-30 [af59b69ce7](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/af59b69ce7233479e8c9d93283c2bf21209a37a4) `Reject shared sandbox namespaces and stop recursive records PRs (#5)` (6 files)
 - 2026-12-30 [620cc58f26](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/620cc58f2622e78b12d9f61fbdf78a9e2dc69eec) `Track mainline changes and replenish three upgrade tiers from validated completions (#3)` (9 files)
 - 2026-12-31 [b254302e46](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/b254302e46f9a99f7dcb6fc22d2eae4b4501f21e) `Generate README usage from GravityGuard commands (#2)` (6 files)
 - 2026-12-31 [bbb645d2c8](https://github.com/mickpletcher/Pi-hole-GravityGuard/commit/bbb645d2c88ed51a4a95c19c3af8d4dc27fc0cdc) `Add GravityGuard v0.4.0 prototype, synthetic tests and documentation (#1)` (27 files)
