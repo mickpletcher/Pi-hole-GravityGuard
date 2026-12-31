@@ -18,3 +18,9 @@ Python 3.12.16, all 10 tests passed. Synthetic scale test: current and candidate
 ## Layout compatibility
 
 The package suite checks that `gravityguard.core.LABEL` references the snapshot validator and `python3 -E tests/test_history.py` runs without relying on PYTHONPATH.
+
+## Interrupted sandbox swap (GU-009)
+
+`python3 -m unittest tests.test_interrupted_swap -v` runs the activation CLI entry function and real Sandbox commands against an in-memory Docker command model with synthetic SQLite bytes. It checks timeout before and after the move, recoverable Ctrl-C, unknown active digests, corrupt backup rejection and a restored file with incorrect DNS state. Verified failures return exit 2 without success JSON; rollback requires the approved original digest and original DNS answer. The original files remain unchanged, temporary candidate/restore paths are removed, and the backup is retained.
+
+This models command outcomes, not actual Docker cancellation, Pi-hole reload semantics, process death or persistence across restarts. A timeout may leave an in-flight Docker exec; no atomic recovery guarantee is made. Hard process termination, daemon loss and concurrent writers remain outside the prototype's verified behavior. Do not deploy to a live server.

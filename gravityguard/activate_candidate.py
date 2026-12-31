@@ -146,7 +146,7 @@ def activate(sandbox,candidate,approved_current,approved_candidate,domain,before
             time.sleep(.25)
         return {"state":"SANDBOX_ACTIVATED_VERIFIED","current_sha256":approved_current,
                 "candidate_sha256":approved_candidate,"production":False}
-    except (AuditError,OSError,ValueError,subprocess.SubprocessError) as error:
+    except (AuditError,OSError,ValueError,subprocess.SubprocessError,KeyboardInterrupt) as error:
         if swapped:
             try:
                 actual=sandbox.active_hash()
@@ -156,7 +156,7 @@ def activate(sandbox,candidate,approved_current,approved_candidate,domain,before
                     raise AuditError("Unknown active digest; refusing blind overwrite")
                 if sandbox.active_hash()!=approved_current or sandbox.probe(domain)!=before:
                     raise AuditError("Original DNS behavior not verified")
-            except (AuditError,OSError,ValueError,subprocess.SubprocessError) as rollback_error:
+            except (AuditError,OSError,ValueError,subprocess.SubprocessError,KeyboardInterrupt) as rollback_error:
                 raise AuditError(f"Sandbox activation failed; rollback not verified: {rollback_error}") from error
             raise AuditError("Sandbox activation failed; original digest and DNS behavior verified") from error
         raise
