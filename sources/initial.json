@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "hagezi",
+      "provider": "HaGeZi",
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists-legacy@latest/domains/multi.txt",
+      "format": "domains",
+      "status": "review",
+      "terms": "GPL-3.0; legacy exact-hostname representation; check freshness",
+      "reference": "https://github.com/hagezi/dns-blocklists-legacy"
+    },
+    {
+      "id": "oisd",
+      "provider": "OISD",
+      "url": null,
+      "format": "pending",
+      "status": "hold",
+      "terms": "GPL-3.0; verify exact-domain endpoint and semantics",
+      "reference": "https://oisd.nl/downloads"
+    },
+    {
+      "id": "stevenblack",
+      "provider": "StevenBlack",
+      "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+      "format": "hosts",
+      "status": "hold",
+      "terms": "Check upstream licenses and handle local hosts boilerplate explicitly",
+      "reference": "https://github.com/StevenBlack/hosts"
+    },
+    {
+      "id": "urlhaus",
+      "provider": "URLhaus",
+      "url": null,
+      "format": "pending",
+      "status": "hold",
+      "terms": "Verify current access requirements, terms and domain-only semantics",
+      "reference": "https://urlhaus.abuse.ch/api/"
+    },
+    {
+      "id": "phishing-army",
+      "provider": "Phishing Army",
+      "url": "https://phishing.army/download/phishing_army_blocklist.txt",
+      "format": "domains",
+      "status": "review",
+      "terms": "Confirm license, canonical endpoint and publication manifest before use",
+      "reference": "https://phishing.army/downloads/"
+    },
+    {
+      "id": "threatfox",
+      "provider": "ThreatFox",
+      "url": null,
+      "format": "pending",
+      "status": "hold",
+      "terms": "Community API requires Auth-Key; fair-use terms; domain IOC adapter needed",
+      "reference": "https://threatfox.abuse.ch/api"
+    },
+    {
+      "id": "blocklist-project",
+      "provider": "The Block List Project",
+      "url": null,
+      "format": "domains",
+      "status": "hold",
+      "terms": "Unlicense; upstream repository archived 2026-10-27; do not treat as fresh",
+      "reference": "https://github.com/blocklistproject/Lists"
+    },
+    {
+      "id": "adguard",
+      "provider": "AdGuard DNS Filter",
+      "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+      "format": "adblock",
+      "status": "hold",
+      "terms": "GPL-3.0; preserve exception and suffix rules; exact parser incompatible",
+      "reference": "https://github.com/AdguardTeam/AdGuardSDNSFilter"
+    }
+  ]
+}
