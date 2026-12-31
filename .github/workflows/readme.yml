@@ -38,11 +38,27 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tools/update_readme.py
-      - uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e
-        with:
-          add-paths: README.md
-          branch: automation/readme-usage
-          base: main
-          title: Refresh GravityGuard usage documentation
-          commit-message: Refresh README from usage guide and CLI help
-          body: Generated from docs/usage.md and command help on main.
+      - name: Propose only changed usage documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- README.md; then exit 0; fi
+          base=$(git rev-parse HEAD)
+          branch="automation/readme-$base"
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" >/dev/null 2>&1; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$base" >/dev/null
+          fi
+          blob=$(git rev-parse HEAD:README.md)
+          remote=$(gh api "repos/$GITHUB_REPOSITORY/contents/README.md?ref=$branch" --jq .sha)
+          if [ "$remote" = "$blob" ]; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/README.md" \
+              -f branch="$branch" -f sha="$blob" -f message="Refresh README usage" \
+              -f content="$(base64 -w0 README.md)" >/dev/null
+          else
+            test "$remote" = "$(git hash-object README.md)"
+          fi
+          if [ -z "$(gh pr list --head "$branch" --base main --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --base main --title "Refresh GravityGuard usage" \
+              --body "Generated from docs/usage.md and CLI help on main at $base."
+          fi
